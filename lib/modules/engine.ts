@@ -63,7 +63,10 @@ export const GENERATING_TRACKS = ["sunday", "kids", "students", "groups"];
 /** Track keys chosen in A1 (planning). */
 export function selectedTracks(answers: Record<string, unknown>): string[] {
   const a1 = answers["A1"];
-  return Array.isArray(a1) ? (a1 as string[]) : [];
+  if (!Array.isArray(a1)) return [];
+  // Middle school and high school share the one combined "students" track.
+  const keys = (a1 as string[]).map((k) => (k === "middle_school" || k === "high_school" ? "students" : k));
+  return [...new Set(keys)];
 }
 
 /** Value that counts as "answered". Required questions gate Submit. */

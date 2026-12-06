@@ -32,9 +32,9 @@ export const can = {
   lockWeek: (m: Member | null | undefined) => isAdmin(m) || isPlanner(m),
   /** Admin, or planner with lock_authority. */
   unlockWeek: (m: Member | null | undefined) => isAdmin(m) || (isPlanner(m) && !!m?.lock_authority),
-  /** Edit and regenerate own track. Admins and planners do not get this unless they own the track. */
-  editTrack: (m: Member | null | undefined, t: Track | null | undefined) => isTrackOwner(m, t),
-  regenerateTrack: (m: Member | null | undefined, t: Track | null | undefined) => isTrackOwner(m, t),
+  /** Edit and regenerate a track: its owner or backup. Admins and planners do not get this unless they own the track. */
+  editTrack: (m: Member | null | undefined, t: Track | null | undefined) => isTrackOwner(m, t) || isTrackBackup(m, t),
+  regenerateTrack: (m: Member | null | undefined, t: Track | null | undefined) => isTrackOwner(m, t) || isTrackBackup(m, t),
   /** Owner approves; the backup may approve too. */
   approveTrack: (m: Member | null | undefined, t: Track | null | undefined) => isTrackOwner(m, t) || isTrackBackup(m, t),
   /** Everyone who is a member can view weeks, drafts and Week at a glance. */
@@ -43,7 +43,7 @@ export const can = {
   exportTrack: (m: Member | null | undefined, t: Track | null | undefined) => isAdmin(m) || isPlanner(m) || isTrackOwner(m, t),
   /** Retry a failed or interrupted draft: a re-run of the same step, never new content decisions. */
   retryDraft: (m: Member | null | undefined, t: Track | null | undefined) =>
-    isAdmin(m) || isPlanner(m) || isTrackOwner(m, t),
+    isAdmin(m) || isPlanner(m) || isTrackOwner(m, t) || isTrackBackup(m, t),
   /** Screen 9: planner, admin, owners. */
   viewWeekDetail: (m: Member | null | undefined, tracks: Track[]) =>
     isAdmin(m) || isPlanner(m) || ownsAnyTrack(m, tracks),

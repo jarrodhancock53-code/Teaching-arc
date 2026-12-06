@@ -70,3 +70,11 @@ describe("questionnaire engine", () => {
     expect(feed_values["policy.owner"]).toBeUndefined(); // unanswered stays unanswered
   });
 });
+
+describe("students track", () => {
+  it("folds middle and high school into one students track", async () => {
+    const { selectedTracks } = await import("@/lib/modules/engine");
+    expect(selectedTracks({ A1: ["sunday", "middle_school", "high_school", "kids"] })).toEqual(["sunday", "students", "kids"]);
+    expect(selectedTracks({ A1: ["students", "high_school"] })).toEqual(["students"]);
+  });
+});

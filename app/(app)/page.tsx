@@ -1,14 +1,20 @@
 "use client";
 import Link from "next/link";
+import { useEffect } from "react";
 import { useApp, useQuery } from "@/lib/data/provider";
 import { Badge, Card, PageTitle } from "@/components/ui";
 import { DraftBadge, fmtDate } from "@/components/status";
 import { briefProblems } from "@/lib/checks/brief";
 import { currentDrafts, daysUntil, lockDeadline } from "@/lib/data/helpers";
 import { can } from "@/lib/auth/can";
+import { checkDeadlines } from "@/lib/notify/notify";
 
 export default function Home() {
-  const { me, church, tracks } = useApp();
+  const { me, church, tracks, store } = useApp();
+  // Stand-in for the daily deadline cron: runs when Home opens, once per week and deadline.
+  useEffect(() => {
+    if (church) void checkDeadlines(store, church.id);
+  }, [store, church]);
   const { data } = useQuery(async (s) => {
     const [weeks, drafts, aligns, runs] = await Promise.all([s.list("weeks"), s.list("drafts"), s.list("week_alignments"), s.list("module_runs")]);
     return { weeks, drafts, aligns, runs };

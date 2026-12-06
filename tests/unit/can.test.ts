@@ -37,7 +37,10 @@ describe("permission table (section 9)", () => {
     expect(can.editTrack(owner, t)).toBe(true);
     expect(can.regenerateTrack(owner, t)).toBe(true);
     expect(can.approveTrack(owner, t)).toBe(true);
-    for (const who of [admin, planner, other, viewer, backup]) {
+    expect(can.editTrack(backup, t)).toBe(true);
+    expect(can.regenerateTrack(backup, t)).toBe(true);
+    expect(can.editTrack(backup, track("owner", null))).toBe(false);
+    for (const who of [admin, planner, other, viewer]) {
       expect(can.editTrack(who, t)).toBe(false);
       expect(can.regenerateTrack(who, t)).toBe(false);
     }

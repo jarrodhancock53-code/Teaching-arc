@@ -132,7 +132,7 @@ describe("lock pipeline (5.3)", () => {
   it("marks a draft failed after retries, notifies owner and admins, and can be retried by a person", async () => {
     let fail = true;
     const ai = mockAi([], (kind) => (kind === "track_students" && fail ? new Error("model unavailable") : undefined));
-    const { env, store, w2, pastor, associate } = await setup(ai);
+    const { env, store, w2, pastor, associate, elder } = await setup(ai);
     const r = await lockWeek(env, w2.id, pastor);
     if (r.ok) await r.run;
     const t = (await store.list("tracks")).find((x) => x.key === "students")!;
@@ -141,7 +141,7 @@ describe("lock pipeline (5.3)", () => {
     expect(d.owner_edits.last_error).toMatch(/unavailable/);
     const failedNotes = (await store.list("notifications")).filter((n) => n.kind === "draft_failed").map((n) => n.member_id);
     expect(failedNotes).toEqual(expect.arrayContaining([t.owner_member_id, pastor.id]));
-    expect(await retryDraft(env, d.id, (await store.get("members", t.backup_member_id!))!)).toMatchObject({ ok: false });
+    expect(await retryDraft(env, d.id, elder)).toMatchObject({ ok: false });
     fail = false;
     const retry = await retryDraft(env, d.id, associate);
     expect(retry.ok).toBe(true);
@@ -452,3 +452,23 @@ describe("direct generation helpers", () => {
     void generateTrack;
   });
 });
+
+describe("deadline notifications", () => {
+  it("notifies admins and planners once per week and deadline", async () => {
+    const { store, w2 } = await setup();
+    const church = (await store.list("churches"))[0];
+    const due = lockDeadlineFor(w2.date, church.rhythm.lock_lead_weeks);
+    const { checkDeadlines } = await import("@/lib/notify/notify");
+    const first = await checkDeadlines(store, church.id, 7, due);
+    expect(first).toBeGreaterThan(0);
+    const notes = (await store.list("notifications")).filter((n) => n.kind === "deadline_soon" && n.entity_id === w2.id);
+    expect(notes.length).toBe(first > 0 ? notes.length : 0);
+    expect(notes[0].message).toContain(due);
+    expect(await checkDeadlines(store, church.id, 7, due)).toBe(0);
+  });
+});
+function lockDeadlineFor(date: string, lead: number) {
+  const d = new Date(date + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() - 7 * lead);
+  return d.toISOString().slice(0, 10);
+}

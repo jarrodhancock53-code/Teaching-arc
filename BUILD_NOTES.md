@@ -51,7 +51,7 @@ When the spec was silent I chose the most restrictive behavior.
 - Rate limit is in memory, per IP, per server instance (resets on cold start).
 
 **Permissions (UI-only, no real auth in M0)**
-- Owners and backups must hold the `track_owner` role. Backups can approve but not edit or regenerate.
+- Owners and backups must hold the `track_owner` role. Backups can edit, regenerate, retry and approve (owner decision, after M0 review).
 - Admins and planners cannot edit, regenerate or approve a track unless they own it. Everyone can open a track review read-only.
 - Members are never deleted. The church always keeps at least one admin.
 - Locked briefs are read-only. Editing an approved draft clears the approval.
@@ -63,7 +63,7 @@ When the spec was silent I chose the most restrictive behavior.
 - Adopting Planning never replaces an arc that already has weeks (rule 6, avoids deleting data). It keeps the arc and returns a warning.
 - T4 left open means AI scope `none`, so nothing drafts until an admin sets it.
 - Sunday scope mapping: B3 outlining → `outline`, research_only → `prompts_only`, not_at_all → `none`.
-- `middle_school`, `high_school` and the other extra tracks are stored as non-generating.
+- Middle school and high school share one combined `students` track (owner decision): choosing either in A1 gives the `students` track. Other extra tracks (preschool, young adults, and so on) are stored as non-generating.
 - `adopting_body` is "the leadership team". `keep_transcript` is always false. Uploaded files keep only the file name.
 
 **Pipeline**
@@ -74,18 +74,17 @@ When the spec was silent I chose the most restrictive behavior.
 - Coverage check runs manually only (no 60 s auto-run).
 
 **Other**
-- Deadline notifications are not generated in M0 (no cron); deadlines show on Home only.
+- Deadline notifications (owner decision): `checkDeadlines` notifies admins and planners once per week and deadline date when an unlocked week's lock deadline is within 7 days or past. With no cron in phase 1, it runs when Home opens; phase 2 should call it from `/api/cron/deadlines`.
 - Drive connection is a disabled placeholder. Export is a preview plus a markdown download.
 - Seed: Sample Church, 6 members, 4 tracks, 2027 Acts arc, 12 Q1 weeks. Week 1 locked with fixture drafts, week 2 (Acts 1:12-26) brief_ready, week 3 partial. Easter 2027-03-28 is an interruption in Q2.
 - TypeScript is pinned to 6.0 because typescript-eslint does not support TS 7. The React-compiler lint rules `set-state-in-effect` and `refs` are warnings, not errors, because the code uses load-on-mount effects deliberately.
 
 ## 2. Open questions for the product owner
-1. Re-adopting Planning when an arc already has weeks: keep the arc and warn (current), or offer a guarded replace?
-2. Should `middle_school` / `high_school` become generating tracks, or stay as non-generating extras?
-3. T4 left open: is "no AI drafting until an admin decides" right?
-4. Should a daily deadline notification be added (needs a cron; Phase 2 has `/api/cron/deadlines`)?
-5. Should backups be able to edit and regenerate, or approve only?
-6. Hosted build: choose the `SITE_PASSWORD` and `AI_HOURLY_LIMIT` to set in Vercel.
+Answered: re-adopting Planning keeps the arc and warns (keep as is); middle and high school share one `students` track; deadline notification added; backups can edit.
+
+Still open:
+1. T4 left open: the owner does not want drafting blocked. Options are listed in the reply to the owner; this changes what AI may draft, so it stays at the restrictive default (scope `none`) until they pick.
+2. Hosted build: choose the `SITE_PASSWORD` and `AI_HOURLY_LIMIT` to set in Vercel.
 
 ## 3. Gaps in the spec that a screen needed
 - Where a track generator's filled prompt goes (system vs user message).
