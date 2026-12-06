@@ -1,0 +1,36 @@
+{
+  "block": "Q1: The Spirit Comes",
+  "weeks": [
+    {
+      "date": "2027-01-03",
+      "passage": "Acts 1:1-11",
+      "working_title": "Not Alone, Not Done",
+      "big_idea_candidates": [
+        "Jesus didn't leave his people alone. He promised his Spirit and gave them a mission.",
+        "The risen Jesus answers our question of when with his promise of power and a mission.",
+        "Waiting for Jesus' return is active witness, not sky-watching."
+      ],
+      "gospel_thread": "The risen Jesus reigns and will return; he sends his Spirit.",
+      "arc_goal_link": "Starts the year by showing the church is sent in the Spirit's power.",
+      "themes": ["promise of the Spirit", "witness", "Jesus' return"],
+      "pacing_note": "One episode, one Sunday.",
+      "flags": []
+    },
+    {
+      "date": "2027-01-10",
+      "passage": "Acts 1:12-26",
+      "working_title": "Waiting Together",
+      "big_idea_candidates": [
+        "God's people wait together in prayer and let Scripture shape their next step.",
+        "The mission needs witnesses who have been with Jesus from the start."
+      ],
+      "gospel_thread": "The choice of a witness to the resurrection (1:22) points to Jesus' rising.",
+      "arc_goal_link": "Shows the community that will carry the mission.",
+      "themes": ["prayer", "community", "witness"],
+      "pacing_note": "The Judas account (1:15-20) is hard; consider a focal section with the rest read.",
+      "flags": ["The account of Judas's death may need care with younger tracks."]
+    }
+  ],
+  "skipped_passages": [],
+  "block_summary": "Two weeks drafted from the same Acts 1:1-11 input; the remaining weeks follow in canonical order."
+}

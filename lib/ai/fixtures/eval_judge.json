@@ -1,0 +1,6 @@
+{
+  "track": "kids",
+  "scores": { "fidelity": 5, "accuracy": 5, "usefulness": 4, "fit": 4, "specificity": 4 },
+  "low_score_quotes": [],
+  "pass": true
+}

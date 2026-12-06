@@ -1,0 +1,14 @@
+{
+  "scope": "block",
+  "findings": [
+    {
+      "type": "readiness",
+      "severity": "watch",
+      "weeks": ["2027-01-10"],
+      "refs": ["Acts 1:12-26"],
+      "finding": "This week is inside the lock lead time and is not locked.",
+      "suggestion": "Option: complete the brief and lock it this week."
+    }
+  ],
+  "summary": "The block covers its range in order. One week needs attention before its lock deadline."
+}

@@ -1,0 +1,69 @@
+{
+  "week": "Acts 1:1-11",
+  "checks": [
+    {
+      "item": "big_idea",
+      "verdict": "pass",
+      "tracks": [],
+      "quotes": [
+        "Jesus didn't leave his people alone. He promised his Spirit and gave them a mission.",
+        "Jesus promised his Spirit and gave us a job to do."
+      ],
+      "note": "Sunday movements carry the brief's claims. Kids: a promise and a job. Students: he answers what, not when. Groups: Jesus didn't leave.",
+      "fix": ""
+    },
+    {
+      "item": "gospel_moment",
+      "verdict": "pass",
+      "tracks": [],
+      "quotes": ["The Jesus who suffered and rose now reigns and will return, and he gives his Spirit to everyone who trusts him."],
+      "note": "All four name the risen Jesus who reigns, returns and gives his Spirit.",
+      "fix": ""
+    },
+    {
+      "item": "application",
+      "verdict": "pass",
+      "tracks": [],
+      "quotes": ["Name your Jerusalem, the place you already are, and take one step of witness there this week."],
+      "note": "All four ask for one witness step where you already are.",
+      "fix": ""
+    },
+    {
+      "item": "family_connection",
+      "verdict": "pass",
+      "tracks": ["kids", "groups"],
+      "quotes": [
+        "If you could tell one person about Jesus this week, who would it be?",
+        "Where is your \"Jerusalem\" this week? Name one person and one step."
+      ],
+      "note": "The kids dinner question pairs with group application question 5.",
+      "fix": ""
+    },
+    {
+      "item": "hard_question",
+      "verdict": "pass",
+      "tracks": ["students"],
+      "quotes": ["Why would Jesus leave instead of staying?"],
+      "note": "Students answers from 1:5 and 1:8 with John 16:7; the other tracks leave it alone.",
+      "fix": ""
+    }
+  ],
+  "week_at_a_glance": {
+    "passage": "Acts 1:1-11",
+    "big_idea": "Jesus didn't leave his people alone. He promised his Spirit and gave them a mission.",
+    "gospel_moment": "The Jesus who suffered and rose now reigns and will return, and he gives his Spirit to everyone who trusts him.",
+    "tracks": [
+      { "track": "sunday", "takeaway": "Not alone, not done: receive the Spirit, then witness where you are.", "status": "in_review" },
+      { "track": "kids", "takeaway": "Jesus promised his Spirit and gave us a job to do.", "status": "in_review" },
+      { "track": "students", "takeaway": "Jesus answers what, not when: power and a mission.", "status": "in_review" },
+      { "track": "groups", "takeaway": "Jesus didn't leave; name your Jerusalem and one step.", "status": "in_review" }
+    ],
+    "family_question": "If you could tell one person about Jesus this week, who would it be?",
+    "service_notes": {
+      "reading": "Read Acts 1:1-11 in full from your Bible.",
+      "theme": "The risen Jesus reigns and sends his Spirit.",
+      "response": "Write one name from your Jerusalem and pray for them."
+    },
+    "open_flags": ["Kids: verse 10 says \"two men dressed in white.\" Leader decides how to answer if kids ask whether they are angels."]
+  }
+}

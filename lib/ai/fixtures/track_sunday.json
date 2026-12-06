@@ -1,0 +1,74 @@
+{
+  "track": "sunday",
+  "mode": "outline",
+  "passage": "Acts 1:1-11",
+  "background": [
+    "Luke wrote Acts as the second volume of his Gospel; both are addressed to Theophilus.",
+    "Acts 1:8 names Jerusalem, Judea, Samaria and the ends of the earth; many readers see it as the book's outline."
+  ],
+  "word_notes": [
+    {
+      "term": "Witnesses (1:8)",
+      "note": "Gives us the English word \"martyr,\" but here it means people who testify to what they saw.",
+      "uncertain": false
+    }
+  ],
+  "cross_references": [
+    { "ref": "Exodus 13:21", "why": "A cloud signals God's presence and guidance (see 1:9)." },
+    { "ref": "Luke 9:34-35", "why": "Another cloud scene where God's presence points to Jesus." }
+  ],
+  "hard_question_notes": [
+    "Why would Jesus leave instead of staying? The passage answers in part: he promised the Spirit (1:5, 8)."
+  ],
+  "outline": {
+    "title_options": ["Not Alone, Not Done", "Stop Looking Up"],
+    "big_idea": "Jesus didn't leave his people alone. He promised his Spirit and gave them a mission.",
+    "intro": {
+      "tension": "We want to know when before we move. The disciples did too.",
+      "leader_story_prompt": "[LEADER STORY: wanting the whole plan before the first step]"
+    },
+    "movements": [
+      {
+        "claim": "Jesus proves he is alive and tells his followers to wait for the Spirit.",
+        "ref": "Acts 1:1-5",
+        "explanation": [
+          "What Jesus \"began\" in the Gospel continues in Acts (1:1).",
+          "Receive first, then go: the promise comes before the assignment (1:4-5)."
+        ],
+        "illustration_candidates": ["A relay runner waiting for the baton (example)."],
+        "application": "Where are you trying to go before you have received what he promised?"
+      },
+      {
+        "claim": "They ask when; Jesus answers what: power and a mission.",
+        "ref": "Acts 1:6-8",
+        "explanation": [
+          "The disciples ask about timing; Jesus says timing belongs to the Father (1:7).",
+          "He answers with power and witness, starting where they already are (1:8)."
+        ],
+        "illustration_candidates": ["GPS gives the next turn, not the whole route (example)."],
+        "application": "Name your Jerusalem, the place you already are."
+      },
+      {
+        "claim": "Jesus leaves, and the mission starts while we wait for his return.",
+        "ref": "Acts 1:9-11",
+        "explanation": [
+          "A cloud takes him from sight, a sign of God's presence (1:9).",
+          "Two men in white say he will return the same way; waiting is active (1:10-11)."
+        ],
+        "illustration_candidates": ["Standing at the airport gate versus getting the house ready (example)."],
+        "application": "Stop looking up; take one step of witness this week."
+      }
+    ],
+    "gospel_moment": "The Jesus who suffered and rose now reigns and will return, and he gives his Spirit to everyone who trusts him.",
+    "conclusion": {
+      "challenge": "Name your Jerusalem, the place you already are, and take one step of witness there this week."
+    }
+  },
+  "service_notes": {
+    "reading": "Read Acts 1:1-11 in full from your Bible.",
+    "worship_theme": "The risen Jesus reigns and sends his Spirit.",
+    "theme_words": ["promise", "witness", "reigns", "returns"],
+    "response_moment": "Write one name from your Jerusalem and pray for them."
+  },
+  "flags": []
+}

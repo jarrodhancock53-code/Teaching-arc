@@ -1,0 +1,183 @@
+"use client";
+import { use, useEffect, useState } from "react";
+import Link from "next/link";
+import { useApp, useQuery } from "@/lib/data/provider";
+import { Badge, Button, Card, Label, Notice, PageTitle, Textarea } from "@/components/ui";
+import { DraftBadge, fmtDate } from "@/components/status";
+import { DraftView } from "@/components/draft-view";
+import { JsonEditor } from "@/components/json-editor";
+import { can } from "@/lib/auth/can";
+import { approveDraft, lastApprovedSnapshot, regenerateWithNote, retryDraft, saveOwnerEdit, activeRuns } from "@/lib/pipeline/pipeline";
+import { blocksToMarkdown, docName, draftBlocks, markdownToHtml } from "@/lib/export/render";
+import { diffLines, flatten } from "@/lib/export/diff";
+import { audit } from "@/lib/notify/notify";
+import { hardFails } from "@/lib/checks/checks";
+import { isActiveDraft } from "@/lib/pipeline/transitions";
+import { memberName } from "@/lib/data/helpers";
+import type { TrackContent } from "@/lib/schemas/ai";
+import type { Draft } from "@/lib/data/types";
+
+export default function TrackReview({ params }: { params: Promise<{ id: string; key: string }> }) {
+  const { id, key } = use(params);
+  const { me, env, tracks, members, church } = useApp();
+  const track = tracks.find((t) => t.key === key);
+  const { data } = useQuery(async (s) => {
+    const [week, drafts] = await Promise.all([s.get("weeks", id), s.list("drafts", { week_id: id })]);
+    return { week, drafts };
+  }, [id]);
+  const [mode, setMode] = useState<"read" | "edit" | "compare" | "export">("read");
+  const [edit, setEdit] = useState<TrackContent | null>(null);
+  const [note, setNote] = useState("");
+  const [ack, setAck] = useState(false);
+  const [msg, setMsg] = useState<{ tone: "red" | "green"; text: string } | null>(null);
+  const [snapshot, setSnapshot] = useState<Awaited<ReturnType<typeof lastApprovedSnapshot>>>(null);
+
+  const draft: Draft | undefined = data && track ? data.drafts.filter((d) => d.track_id === track.id && d.week_version === data.week?.version).sort((a, b) => b.created_at.localeCompare(a.created_at))[0] : undefined;
+  const staleOnly: Draft | undefined = data && track && !draft ? data.drafts.filter((d) => d.track_id === track.id).sort((a, b) => b.created_at.localeCompare(a.created_at))[0] : undefined;
+  const shown = draft ?? staleOnly;
+
+  useEffect(() => {
+    if (mode === "compare" && shown) void lastApprovedSnapshot(env, shown).then(setSnapshot);
+  }, [mode, shown, env]);
+
+  if (!data || !me || !church) return <p>Loading…</p>;
+  const { week } = data;
+  if (!week || !track) return <p>Week or track not found.</p>;
+  const owner = can.editTrack(me, track);
+  const approver = can.approveTrack(me, track);
+  const content = shown?.content ?? null;
+  const active = shown ? isActiveDraft(shown) : false;
+  const interrupted = !!shown && active && !activeRuns.has(shown.id);
+  const stale = shown?.status === "stale";
+  const failedChecks = shown?.auto_checks ? hardFails(shown.auto_checks) : [];
+
+  const act = async (fn: () => Promise<{ ok: boolean; error?: string }>, ok: string) => {
+    setMsg(null);
+    const r = await fn();
+    setMsg(r.ok ? { tone: "green", text: ok } : { tone: "red", text: r.error ?? "That did not work." });
+    return r.ok;
+  };
+
+  const md = content ? blocksToMarkdown(draftBlocks(content)) : "";
+  const name = docName(week.date, week.passage, track.name);
+
+  async function download() {
+    if (!shown || !content) return;
+    const blob = new Blob([md], { type: "text/markdown" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${name}.md`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    await env.store.update("drafts", shown.id, { exported_at: new Date().toISOString(), export_doc_id: `preview:${name}` });
+    await audit(env.store, church!.id, me!.id, "draft.export", "draft", shown.id, { name, destination: "markdown_download" });
+  }
+
+  return (
+    <div>
+      <PageTitle
+        sub={<>{fmtDate(week.date)}. Owner: {memberName(members, track.owner_member_id)}. Backup: {memberName(members, track.backup_member_id)}. <Link href={`/weeks/${id}`}>Week view</Link></>}
+        actions={shown ? <DraftBadge status={shown.status} /> : undefined}
+      >
+        {track.name}: {week.passage}
+      </PageTitle>
+      {msg && <div className="mb-4"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
+      {!owner && !approver && <div className="mb-4"><Notice>You can read this draft. Only {memberName(members, track.owner_member_id)}{track.backup_member_id ? ` and the backup ${memberName(members, track.backup_member_id)}` : ""} can act on it.</Notice></div>}
+      {!shown && <Notice tone="amber">There is no draft for this track yet. Drafts appear after the week is locked.</Notice>}
+      {stale && <div className="mb-4"><Notice tone="amber" title="This draft is out of date.">The week was unlocked. Nothing regenerates until it is locked again.</Notice></div>}
+      {shown?.status === "failed" && <div className="mb-4"><Notice tone="red" title="Generation failed">{shown.owner_edits.last_error}</Notice></div>}
+      {(active && !interrupted) && <Notice title="Generating…">This draft is being written and reviewed. It will appear here when it is done.</Notice>}
+      {interrupted && <Notice tone="amber" title="Generation was interrupted">The page was closed or reloaded before this finished.</Notice>}
+      {shown && (shown.status === "failed" || interrupted) && can.retryDraft(me, track) && (
+        <Button className="mt-3" onClick={() => act(() => retryDraft(env, shown.id, me), "Retrying.")}>Retry</Button>
+      )}
+
+      {shown && content && (
+        <>
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <Button variant={mode === "read" ? "primary" : "secondary"} small onClick={() => setMode("read")}>Read</Button>
+            {owner && !stale && !active && <Button variant={mode === "edit" ? "primary" : "secondary"} small onClick={() => { setEdit(JSON.parse(JSON.stringify(content))); setMode("edit"); }}>Edit</Button>}
+            <Button variant={mode === "compare" ? "primary" : "secondary"} small onClick={() => setMode("compare")}>Compare with last approved</Button>
+            {shown.status === "approved" && can.exportTrack(me, track) && <Button variant={mode === "export" ? "primary" : "secondary"} small onClick={() => setMode("export")}>Export</Button>}
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
+            <Card>
+              {mode === "read" && <DraftView content={content} review={shown.review} checks={shown.auto_checks} />}
+              {mode === "edit" && edit && (
+                <div>
+                  <JsonEditor value={edit as never} onChange={(v) => setEdit(v as unknown as TrackContent)} />
+                  <div className="mt-4 flex gap-2">
+                    <Button onClick={async () => { if (await act(() => saveOwnerEdit(env, shown.id, me, edit), "Saved. Your edit keeps the generated version in the history.")) setMode("read"); }}>Save changes</Button>
+                    <Button variant="secondary" onClick={() => setMode("read")}>Cancel</Button>
+                  </div>
+                </div>
+              )}
+              {mode === "compare" && (
+                !snapshot ? <p>There is no approved version to compare with yet.</p> : (
+                  <div>
+                    <p className="mb-3 text-slate-700">Comparing with the version {memberName(members, snapshot.approved_by)} approved on {new Date(snapshot.approved_at).toLocaleString()} (week version {snapshot.week_version}). <Badge tone="red">removed</Badge> <Badge tone="green">added</Badge></p>
+                    <pre className="whitespace-pre-wrap font-sans">
+                      {diffLines(flatten(snapshot.content), flatten(content)).filter((l) => l.kind !== "same").map((l, i) => (
+                        <div key={i} className={l.kind === "added" ? "bg-green-100" : "bg-red-100"}>{l.kind === "added" ? "+ " : "- "}{l.text}</div>
+                      ))}
+                    </pre>
+                    {diffLines(flatten(snapshot.content), flatten(content)).every((l) => l.kind === "same") && <p>No differences.</p>}
+                  </div>
+                )
+              )}
+              {mode === "export" && (
+                <div>
+                  <p className="mb-2 text-slate-700">Preview of the Google Doc <strong>{name}</strong>. Google export arrives in phase 2; for now you can download this as markdown.</p>
+                  <div className="rounded border border-slate-300 bg-white p-4" dangerouslySetInnerHTML={{ __html: markdownToHtml(md) }} />
+                  <Button className="mt-3" onClick={download}>Download markdown</Button>
+                  {shown.exported_at && <p className="mt-2 text-[0.95rem]">Exported {new Date(shown.exported_at).toLocaleString()}.</p>}
+                </div>
+              )}
+            </Card>
+
+            <aside className="space-y-5">
+              <Card title="Approval">
+                {shown.status === "approved" ? <p>Approved by {memberName(members, shown.approved_by)} on {shown.approved_at && new Date(shown.approved_at).toLocaleString()}.</p> : <p className="text-slate-700">Not approved yet.</p>}
+                {approver && !stale && !active && (shown.status === "in_review" || shown.status === "needs_changes") && (
+                  <div className="mt-3">
+                    {shown.status === "needs_changes" && (
+                      <label className="mb-2 flex items-start gap-2"><input type="checkbox" className="mt-1 h-5 w-5" checked={ack} onChange={(e) => setAck(e.target.checked)} /> I have read the review findings and still want to approve.</label>
+                    )}
+                    <Button disabled={failedChecks.length > 0 || (shown.status === "needs_changes" && !ack)} onClick={() => act(() => approveDraft(env, shown.id, me), "Approved.")}>Approve this draft</Button>
+                    {failedChecks.length > 0 && <p className="mt-2 text-red-800">Fix the failed automated checks first.</p>}
+                  </div>
+                )}
+                {!approver && <p className="mt-2 text-slate-700">Only the owner or backup can approve.</p>}
+              </Card>
+              {owner && !stale && !active && (
+                <Card title="Regenerate with a note">
+                  <Label htmlFor="note">Tell the drafter what to change</Label>
+                  <Textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} />
+                  <Button className="mt-3" variant="secondary" onClick={async () => { if (await act(async () => { const r = await regenerateWithNote(env, shown.id, me, note); return r; }, "Regenerating. Your previous version stays in the history.")) setNote(""); }}>Regenerate</Button>
+                  <p className="mt-2 text-[0.95rem] text-slate-700">Regenerating clears any approval.</p>
+                </Card>
+              )}
+              <Card title="Automated checks">
+                <ul className="space-y-1">
+                  {(shown.auto_checks ?? []).map((c) => <li key={c.id}>{c.ok ? <Badge tone="green">pass</Badge> : <Badge tone={c.severity === "fail" ? "red" : "amber"}>{c.severity}</Badge>} {c.label}</li>)}
+                </ul>
+              </Card>
+              <Card title="Second-pass review">
+                {!shown.review ? <p>No review.</p> : (
+                  <>
+                    <p className="mb-2">Overall: <Badge tone={shown.review.overall === "ready" ? "green" : shown.review.overall === "needs_changes" ? "red" : "amber"}>{shown.review.overall.replace("_", " ")}</Badge></p>
+                    <ul className="space-y-1">{shown.review.checks.map((c, i) => <li key={i}><Badge tone={c.verdict === "pass" ? "green" : c.verdict === "fail" ? "red" : "amber"}>{c.verdict}</Badge> {c.item.replace(/_/g, " ")}</li>)}</ul>
+                  </>
+                )}
+              </Card>
+              <Card title="History">
+                <ul className="space-y-1 text-[0.95rem]">{shown.owner_edits.history.map((h, i) => <li key={i}>{new Date(h.at).toLocaleString()}: {h.kind}{h.by ? ` by ${memberName(members, h.by)}` : ""}{h.note ? ` (${h.note})` : ""}</li>)}</ul>
+              </Card>
+            </aside>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
