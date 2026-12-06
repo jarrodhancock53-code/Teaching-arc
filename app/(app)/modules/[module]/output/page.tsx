@@ -43,7 +43,7 @@ export default function ModuleOutput({ params }: { params: Promise<{ module: str
   const adopt = async () => {
     if (!run || !def) return;
     const r = await adoptRun(env, run.id, def, me);
-    setMsg(r.ok ? { tone: "green", text: module === "responsible_ai" ? "Adopted. AI settings, the Sunday track and the policy documents are updated." : "Adopted. Profile, tracks, arc and blocks are updated." } : { tone: "red", text: r.error });
+    setMsg(r.ok ? { tone: "green", text: (module === "responsible_ai" ? "Adopted. AI settings, the Sunday track and the policy documents are updated." : "Adopted. Profile, tracks, arc and blocks are updated.") + (r.warnings.length ? " Note: " + r.warnings.join(" ") : "") } : { tone: "red", text: r.error });
   };
   const download = (title: string, body: string) => {
     const a = document.createElement("a");

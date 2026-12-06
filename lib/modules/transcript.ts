@@ -18,7 +18,7 @@ export function normalizeTranscript(raw: string, filename = ""): string {
     if (!line || /^WEBVTT/.test(line) || /^(NOTE|STYLE|REGION)\b/.test(line)) continue;
     const t = line.match(/^(?:\d+\s*)?((?:\d{1,2}:)?\d{2}:\d{2})(?:\.\d+)?\s+-->/);
     if (t) {
-      ts = t[1];
+      ts = t[1].split(":").length === 2 ? `00:${t[1]}` : t[1].padStart(8, "0");
       continue;
     }
     if (/^\d+$/.test(line)) continue;

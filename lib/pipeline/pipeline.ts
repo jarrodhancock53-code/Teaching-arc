@@ -11,7 +11,7 @@ import { briefProblems } from "@/lib/checks/brief";
 import { hardFails, runChecks, type CheckContext, type CheckResult } from "@/lib/checks/checks";
 import { can } from "@/lib/auth/can";
 import { audit, notify } from "@/lib/notify/notify";
-import { canLock, finalDraftStatus, isActiveDraft, lockedWeek, staleDraft, unlockedWeek } from "./transitions";
+import { canLock, finalDraftStatus, isActiveDraft, lockedWeek, stalePatch, unlockedWeek } from "./transitions";
 import type { AlignmentResult, AiKind, ReviewResult, TrackContent } from "@/lib/schemas/ai";
 
 export interface PipelineEnv {
@@ -105,7 +105,7 @@ export async function lockWeek(env: PipelineEnv, weekId: string, actor: Member):
   const locked = lockedWeek(ready, actor.id, nowIso());
   await env.store.update("weeks", week.id, { status: locked.status, version: locked.version, locked_by: locked.locked_by, locked_at: locked.locked_at });
   for (const d of await env.store.list("drafts", { week_id: week.id })) {
-    if (d.status !== "stale") await env.store.update("drafts", d.id, staleDraft(d));
+    if (d.status !== "stale") await env.store.update("drafts", d.id, stalePatch());
   }
   await audit(env.store, church.id, actor.id, "week.lock", "week", week.id, { version: locked.version, passage: week.passage });
 
@@ -177,8 +177,9 @@ async function generateTrackInner(env: PipelineEnv, draftId: string, opts: GenOp
   if (opts.ownerNote) baseInput.owner_note = opts.ownerNote;
   const ctx = await checkCtx(env, week, track);
 
+  // Every write is skipped if the draft went stale meanwhile (unlock or relock), in one atomic step.
   const setDraft = async (patch: Partial<Draft>) => {
-    draft = await store.update("drafts", draftId, patch);
+    draft = await store.update("drafts", draftId, patch, { unless: { status: "stale" } });
     return draft;
   };
   const fail = async (error: string) => {
@@ -236,6 +237,7 @@ async function generateTrackInner(env: PipelineEnv, draftId: string, opts: GenOp
   const history = [...draft!.owner_edits.history, { kind: (opts.ownerNote ? "regenerated" : "generated") as "generated" | "regenerated", at: nowIso(), by: opts.actorId ?? null, note: opts.ownerNote, content }];
   const status = !rev || hardFails(checks).length ? "needs_changes" : finalDraftStatus(rev.overall);
   await setDraft({ status, review: rev, content, auto_checks: checks, owner_edits: { ...draft!.owner_edits, history, last_error: rev ? undefined : "The second-pass review could not run. Review this draft carefully, or regenerate." } });
+  if (draft!.status === "stale") return; // unlocked while we were working: nothing to tell the owner
   await notify(store, church.id, [track.owner_member_id], { kind: "draft_ready", entity: "draft", entity_id: draftId, message: `${track.name} draft for ${week.passage} is ready for your review.` });
 
   // 6. alignment once nothing is still queued or generating for this version
@@ -291,7 +293,7 @@ export async function unlockWeek(env: PipelineEnv, weekId: string, actor: Member
   await env.store.update("weeks", week.id, { status: next.status });
   const tracks = await env.store.list("tracks");
   const drafts = await env.store.list("drafts", { week_id: week.id });
-  for (const d of drafts) if (d.status !== "stale") await env.store.update("drafts", d.id, staleDraft(d));
+  for (const d of drafts) if (d.status !== "stale") await env.store.update("drafts", d.id, stalePatch());
   const owners = new Set<string | null>();
   for (const d of drafts) {
     const t = tracks.find((x) => x.id === d.track_id);
@@ -374,7 +376,7 @@ export async function approveDraft(env: PipelineEnv, draftId: string, actor: Mem
     approved_by: actor.id,
     approved_at: at,
     owner_edits: { ...draft.owner_edits, history, approved_snapshot: { content: draft.content, approved_at: at, approved_by: actor.id, week_version: draft.week_version } },
-  });
+  }, { unless: { status: "stale" } });
   await audit(env.store, church.id, actor.id, "draft.approve", "draft", draftId, { track: track?.key, week: week.passage });
   scheduleAlignment(env, week.id);
   return { ok: true };

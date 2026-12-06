@@ -25,7 +25,11 @@ export function unlockedWeek(w: Week, reason: string): Week {
 
 /** Marks every existing draft stale and clears approvals (used by lock and unlock). */
 export function staleDraft(d: Draft): Draft {
-  return { ...d, status: "stale", approved_by: null, approved_at: null };
+  return { ...d, ...stalePatch() };
+}
+/** Only the fields that change, so a concurrent write is never clobbered by an old snapshot. */
+export function stalePatch(): Pick<Draft, "status" | "approved_by" | "approved_at"> {
+  return { status: "stale", approved_by: null, approved_at: null };
 }
 
 const ALLOWED: Record<DraftStatus, DraftStatus[]> = {

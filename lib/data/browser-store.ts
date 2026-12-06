@@ -105,12 +105,13 @@ export class BrowserStore implements DataStore {
     this.write(doc);
     return row;
   }
-  async update<T extends TableName>(table: T, id: string, patch: Partial<Row<T>>): Promise<Row<T>> {
+  async update<T extends TableName>(table: T, id: string, patch: Partial<Row<T>>, opts?: { unless?: Partial<Row<T>> }): Promise<Row<T>> {
     await this.ready();
     const doc = this.read();
     const rows = doc.tables[table] as Row<T>[];
     const i = rows.findIndex((r) => r.id === id);
     if (i < 0) throw new Error(`${table}/${id} not found`);
+    if (opts?.unless && Object.entries(opts.unless).some(([k, v]) => (rows[i] as unknown as Record<string, unknown>)[k] === v)) return rows[i];
     rows[i] = { ...rows[i], ...patch, id, updated_at: nowIso() };
     this.write(doc);
     return rows[i];

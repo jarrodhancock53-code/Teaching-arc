@@ -216,7 +216,8 @@ export function findReferences(text: string, context?: VerseRange | null): Found
       const v1 = Number(m[2]);
       const v2 = m[3] ? Number(m[3]) : v1;
       // Times like 10:30 are not references. Require a plausible chapter.
-      if (c < 1 || c > 150 || v2 < v1) continue;
+      // Relative references live in the passage's own chapter(s); anything else (10:30) is most likely a time.
+      if (v2 < v1 || c < context.startChapter || c > context.endChapter) continue;
       found.push({ book: context.book, startChapter: c, startVerse: v1, endChapter: c, endVerse: v2, text: m[0], index: start, relative: true });
       for (const [a, b] of extraVerses(m[4])) {
         found.push({ book: context.book, startChapter: c, startVerse: a, endChapter: c, endVerse: b, text: m[0], index: start, relative: true });

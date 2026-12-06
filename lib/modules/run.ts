@@ -93,7 +93,7 @@ const GROUPS_CADENCE: Record<string, string> = {
  * Adoption (admin only). Settings come from the confirmed answers, not from model-written
  * planner_record, so the AI never decides what the church's settings are.
  */
-export async function adoptRun(env: PipelineEnv, runId: string, def: ModuleDef, actor: Member): Promise<Result> {
+export async function adoptRun(env: PipelineEnv, runId: string, def: ModuleDef, actor: Member): Promise<Result<{ warnings: string[] }>> {
   if (!can.runModules(actor)) return { ok: false, error: "Only an admin can adopt module outputs." };
   const store = env.store;
   const run = await store.get("module_runs", runId);
@@ -102,6 +102,7 @@ export async function adoptRun(env: PipelineEnv, runId: string, def: ModuleDef, 
   const a = run.answers;
   const tracks = await store.list("tracks");
   const members = await store.list("members");
+  const warnings: string[] = [];
 
   if (run.module === "responsible_ai") {
     const mode = sermonModeFromB3(a["B3"] as string | undefined);
@@ -127,17 +128,18 @@ export async function adoptRun(env: PipelineEnv, runId: string, def: ModuleDef, 
       });
     }
   } else {
-    await adoptPlanning(env, def, a, church.id, tracks, members, church);
+    warnings.push(...(await adoptPlanning(env, def, a, church.id, tracks, members, church)));
   }
   await store.update("module_runs", runId, { status: "adopted", adopted_by: actor.id, adopted_at: new Date().toISOString() });
-  await audit(store, church.id, actor.id, "module.adopt", "module_run", runId, { module: run.module });
-  return { ok: true };
+  await audit(store, church.id, actor.id, "module.adopt", "module_run", runId, { module: run.module, warnings });
+  return { ok: true, warnings };
 }
 
 type Church = Awaited<ReturnType<typeof getChurch>>;
 
-async function adoptPlanning(env: PipelineEnv, def: ModuleDef, a: Record<string, unknown>, churchId: string, tracks: Track[], members: Member[], church: Church) {
+async function adoptPlanning(env: PipelineEnv, def: ModuleDef, a: Record<string, unknown>, churchId: string, tracks: Track[], members: Member[], church: Church): Promise<string[]> {
   const store = env.store;
+  const warnings: string[] = [];
   const per = (id: string) => ((a[id] as { tracks?: Record<string, unknown> } | undefined)?.tracks ?? {}) as Record<string, unknown>;
   const t2 = a["T2"] as { default?: string; tracks?: Record<string, string> } | undefined;
   const tradition = (a["T1"] as { text?: string } | undefined)?.text ?? church.profile.tradition;
@@ -230,20 +232,28 @@ async function adoptPlanning(env: PipelineEnv, def: ModuleDef, a: Record<string,
       interruptions: ((a["D4"] as { date: string; reason: string }[]) ?? []).filter((i) => i.date),
     };
     const existingArc = (await store.list("arcs"))[0];
-    const arcId = existingArc ? (await store.update("arcs", existingArc.id, arcFields)).id : (await store.insert("arcs", { church_id: churchId, ...arcFields })).id;
-    const blocks = await store.list("blocks", { arc_id: arcId });
-    if (!blocks.length) {
-      if (arcFields.structure === "quarterly_blocks") {
-        const start = range.start;
-        const totalDays = Math.round((new Date(range.end).getTime() - new Date(start).getTime()) / 86400000) + 7;
-        const quarter = Math.max(7, Math.floor(totalDays / 28) * 7); // whole weeks per quarter, in days
-        for (let i = 0; i < 4; i++) {
-          const bs = addDays(start, quarter * i);
-          const be = i === 3 ? range.end : addDays(start, quarter * (i + 1) - 7);
-          await store.insert("blocks", { church_id: churchId, arc_id: arcId, name: `Q${i + 1}`, start_date: bs, end_date: be, passage_range: "", theme: "", sort: i });
+    const existingBlocks = existingArc ? await store.list("blocks", { arc_id: existingArc.id }) : [];
+    const existingWeeks = existingBlocks.length ? (await store.list("weeks")).filter((w) => existingBlocks.some((b) => b.id === w.block_id)) : [];
+    if (existingArc && existingWeeks.length) {
+      // Replacing an arc would orphan weeks, drafts and approvals. That deletes data, so it waits for a person (spec rule 6).
+      await store.update("arcs", existingArc.id, { goal: arcFields.goal || existingArc.goal, interruptions: arcFields.interruptions });
+      warnings.push("The arc already has weeks, so its subject, dates and blocks were left as they are. Only the goal and the Sundays outside the arc were updated. Replacing an arc is not available in this prototype.");
+      await audit(store, churchId, null, "arc.adopt_skipped", "arc", existingArc.id, { reason: "arc has weeks" });
+    } else {
+      const arcId = existingArc ? (await store.update("arcs", existingArc.id, arcFields)).id : (await store.insert("arcs", { church_id: churchId, ...arcFields })).id;
+      if (!existingBlocks.length) {
+        if (arcFields.structure === "quarterly_blocks") {
+          const start = range.start;
+          const totalDays = Math.round((new Date(range.end).getTime() - new Date(start).getTime()) / 86400000) + 7;
+          const quarter = Math.max(7, Math.floor(totalDays / 28) * 7); // whole weeks per quarter, in days
+          for (let i = 0; i < 4; i++) {
+            const bs = addDays(start, quarter * i);
+            const be = i === 3 ? range.end : addDays(start, quarter * (i + 1) - 7);
+            await store.insert("blocks", { church_id: churchId, arc_id: arcId, name: `Q${i + 1}`, start_date: bs, end_date: be, passage_range: "", theme: "", sort: i });
+          }
+        } else {
+          await store.insert("blocks", { church_id: churchId, arc_id: arcId, name: arcFields.subject || "Block 1", start_date: range.start, end_date: range.end, passage_range: "", theme: "", sort: 0 });
         }
-      } else {
-        await store.insert("blocks", { church_id: churchId, arc_id: arcId, name: arcFields.subject || "Block 1", start_date: range.start, end_date: range.end, passage_range: "", theme: "", sort: 0 });
       }
     }
   }
@@ -251,4 +261,5 @@ async function adoptPlanning(env: PipelineEnv, def: ModuleDef, a: Record<string,
   void normOptions;
   void q;
   void ctx;
+  return warnings;
 }
