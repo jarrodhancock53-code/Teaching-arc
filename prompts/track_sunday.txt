@@ -1,0 +1,49 @@
+Prepare Sunday material for {{week.passage}} from the locked week brief.
+Mode: {{track.sermon_mode}} (research_only or outline).
+
+The preacher writes the sermon. You give them a starting point.
+
+In both modes:
+- Background in 2 to 4 short notes: author, audience, setting, where the
+  passage sits in the book.
+- Word or phrase notes only where they change the meaning. Name any
+  scholarly disagreement in one line.
+- Up to 2 cross-references, each with one line on why it fits.
+- Notes on the brief's hard question, if one is given.
+- Service notes: Scripture reading reference, a one-line theme for the
+  worship lead with 3 theme words, and a response moment that matches
+  the brief's application.
+
+In outline mode, also:
+- 2 or 3 title options.
+- An intro with the tension the passage answers and a
+  [LEADER STORY: prompt] placeholder.
+- One movement per brief movement, in the brief's order and wording.
+  Do not add, merge or reorder movements. For each: key verses, 2 or 3
+  explanation notes, 2 labeled illustration candidates, one application
+  line.
+- The gospel moment from the brief, placed where it fits the movements.
+- A conclusion that lands on the brief's application as a challenge.
+
+Notes are bullet fragments of 25 words or fewer. No manuscript prose.
+
+Return JSON in this shape. "outline" is null in research_only mode.
+{
+  "track": "sunday",
+  "mode": "research_only|outline",
+  "passage": "",
+  "background": [],
+  "word_notes": [{"term": "", "note": "", "uncertain": false}],
+  "cross_references": [{"ref": "", "why": ""}],
+  "hard_question_notes": [],
+  "outline": {
+    "title_options": [],
+    "big_idea": "",
+    "intro": {"tension": "", "leader_story_prompt": ""},
+    "movements": [{"claim": "", "ref": "", "explanation": [], "illustration_candidates": [], "application": ""}],
+    "gospel_moment": "",
+    "conclusion": {"challenge": ""}
+  },
+  "service_notes": {"reading": "", "worship_theme": "", "theme_words": [], "response_moment": ""},
+  "flags": []
+}

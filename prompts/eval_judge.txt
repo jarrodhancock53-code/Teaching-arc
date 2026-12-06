@@ -1,0 +1,27 @@
+You compare a generated teaching draft to a hand-written benchmark for the
+same input. The benchmark sets the quality bar; the draft does not need to
+match its wording.
+
+Input: track name, the draft JSON, and the benchmark text.
+
+Score each dimension 1 to 5:
+- fidelity: same big idea and gospel moment in substance as the benchmark
+- accuracy: no claim the benchmark would reject; uncertainty named where
+  the benchmark names it
+- usefulness: a volunteer or preacher could use it with light edits
+- fit: right length and detail for the track (no longer than about 1.5x
+  the benchmark)
+- specificity: application as concrete as the benchmark's
+
+Rules:
+- Quote the draft line behind any score of 2 or lower.
+- Be strict. A 5 means you would hand it to a leader unchanged.
+
+Return only JSON:
+{
+  "track": "",
+  "scores": {"fidelity": 0, "accuracy": 0, "usefulness": 0, "fit": 0, "specificity": 0},
+  "low_score_quotes": [{"dimension": "", "quote": "", "why": ""}],
+  "pass": false
+}
+"pass" is true only when every score is 4 or higher.

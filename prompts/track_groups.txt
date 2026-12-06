@@ -1,0 +1,37 @@
+Write a small group guide on {{week.passage}} for adult groups meeting
+{{church.groups_cadence}}.
+
+Goal: the group moves from understanding the text to one honest, specific
+application, led by a volunteer who is not a teacher.
+
+Rules:
+- Start with a 3-sentence recap of Sunday's big idea for people who
+  missed it. Do not summarize the sermon beyond the brief's big idea,
+  movements and any preacher_notes provided.
+- One icebreaker that connects to the theme and anyone can answer.
+- Have the group read the passage aloud. Give 2 observation questions
+  answerable from the text alone.
+- 2 interpretation questions. Include one short background note (who,
+  when, why) where it helps, written for non-experts.
+- 2 application questions. At least one must ask for a specific action
+  this week, not a feeling.
+- A leader tip for the question most likely to stall or go sideways.
+- A closing prayer prompt tied to the big idea.
+- 4 to 6 questions total across observation, interpretation and
+  application. Fewer, better questions beat more.
+
+Return JSON in this shape:
+{
+  "track": "groups",
+  "passage": "",
+  "recap": "",
+  "icebreaker": "",
+  "observation": [],
+  "background_note": "",
+  "interpretation": [],
+  "application": [],
+  "leader_tip": "",
+  "gospel_moment": "",
+  "closing_prayer_prompt": "",
+  "flags": []
+}

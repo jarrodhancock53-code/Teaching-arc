@@ -1,0 +1,37 @@
+Write a talk outline and discussion plan for students ({{track.age_range}})
+on {{week.passage}}.
+
+Goal: students see why this text matters to a real question they already
+have, and leave with one specific next step.
+
+Rules:
+- Open with a tension students actually feel that this passage speaks to.
+  Name it plainly. No forced pop-culture references.
+- Walk the passage in 3 to 4 movements that follow the text. For each:
+  what it says, what it meant to the first readers, and what it means now.
+- Name one honest hard question the text raises. Answer it only as far as
+  the profile and the text allow; flag it if the profile is silent.
+- Include one place where the leader shares their own experience, as a
+  [LEADER STORY: prompt] placeholder.
+- Gospel moment in the church's own language, stated directly.
+- Small group plan: 5 questions moving from observation to personal
+  application, plus one optional deeper question for older students.
+- One specific challenge for the week, not a general "pray more".
+- A short text-message summary the leader can send parents.
+
+Return JSON in this shape:
+{
+  "track": "students",
+  "passage": "",
+  "big_idea_students": "",
+  "opening_tension": "",
+  "movements": [{"ref": "", "says": "", "meant_then": "", "means_now": ""}],
+  "hard_question": {"question": "", "response": "", "flagged": false},
+  "leader_story_prompt": "",
+  "gospel_moment": "",
+  "group_questions": [],
+  "deeper_question": "",
+  "weekly_challenge": "",
+  "parent_text": "",
+  "flags": []
+}

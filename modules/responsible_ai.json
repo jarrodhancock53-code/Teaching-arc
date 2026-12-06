@@ -1,0 +1,96 @@
+{
+  "module": "responsible_ai",
+  "title": "Responsible AI in the Church",
+  "price": "free",
+  "parts": [
+    {"key": "use", "title": "Current use"},
+    {"key": "data", "title": "Data"},
+    {"key": "boundaries", "title": "Boundaries"},
+    {"key": "truth", "title": "Truth"},
+    {"key": "disclosure", "title": "Disclosure"},
+    {"key": "accountability", "title": "Accountability"}
+  ],
+  "questions": [
+    {"id": "U1", "part": "use", "text": "Where do staff and volunteers use AI today?", "type": "multi", "options": [
+      {"value": "announcements", "label": "Announcements"},
+      {"value": "social", "label": "Social posts"},
+      {"value": "sermon_research", "label": "Sermon research"},
+      {"value": "translation", "label": "Translation"},
+      {"value": "images", "label": "Images"},
+      {"value": "admin_email", "label": "Admin email"},
+      {"value": "none_known", "label": "None that we know of"}
+    ], "required": true, "feeds": ["policy.current_use"]},
+    {"id": "U2", "part": "use", "text": "Which AI tools are in use, and on personal or church accounts?", "type": "list", "fields": [{"key": "tool", "type": "short"}, {"key": "account", "type": "choice", "options": ["personal", "church", "unknown"]}], "required": false, "feeds": ["policy.tools"]},
+    {"id": "U3", "part": "use", "text": "What is leadership's overall stance on AI?", "type": "choice", "options": [
+      {"value": "encourage", "label": "Encourage it"},
+      {"value": "allow_with_limits", "label": "Allow it with limits"},
+      {"value": "approved_only", "label": "Allow only approved uses"}
+    ], "required": true, "feeds": ["policy.posture"]},
+    {"id": "U4", "part": "use", "text": "What worries leadership most about AI?", "type": "long", "required": false, "feeds": ["policy.concerns"]},
+
+    {"id": "D1", "part": "data", "text": "What may never be put into an AI tool?", "type": "multi", "options": [
+      {"value": "prayer_requests", "label": "Prayer requests", "default": true},
+      {"value": "care_notes", "label": "Counseling or care notes", "default": true},
+      {"value": "giving", "label": "Giving records", "default": true},
+      {"value": "children", "label": "Children's information", "default": true},
+      {"value": "member_contacts", "label": "Member contact data", "default": true},
+      {"value": "personnel", "label": "Personnel matters", "default": true}
+    ], "required": true, "feeds": ["policy.prohibited_data"]},
+    {"id": "D2", "part": "data", "text": "Must church work use church-managed accounts with model training turned off?", "type": "choice", "options": [{"value": "yes", "label": "Yes", "default": true}, {"value": "no", "label": "No"}], "required": true, "feeds": ["policy.account_rule"]},
+    {"id": "D3", "part": "data", "text": "Who approves a new AI tool before staff use it?", "type": "person", "required": true, "feeds": ["policy.tool_approver"]},
+
+    {"id": "B1", "part": "boundaries", "text": "What may AI help draft?", "type": "multi", "options": [
+      {"value": "announcements", "label": "Announcements"},
+      {"value": "emails", "label": "Emails"},
+      {"value": "social", "label": "Social posts"},
+      {"value": "group_guides", "label": "Small group guides"},
+      {"value": "kids_lessons", "label": "Kids lessons"},
+      {"value": "student_outlines", "label": "Student outlines"},
+      {"value": "translations", "label": "Translations"},
+      {"value": "meeting_summaries", "label": "Meeting summaries"},
+      {"value": "budget_narratives", "label": "Budget narratives"}
+    ], "required": true, "feeds": ["policy.allowed_drafts", "ai_settings.track_scope_prefill"]},
+    {"id": "B2", "part": "boundaries", "text": "What must always be done by a person?", "type": "multi", "options": [
+      {"value": "sermons", "label": "Sermon manuscripts", "default": true},
+      {"value": "pastoral_care", "label": "Pastoral care and counseling", "default": true},
+      {"value": "prayer_responses", "label": "Responses to prayer requests", "default": true},
+      {"value": "people_decisions", "label": "Decisions about people", "default": true},
+      {"value": "doctrinal_statements", "label": "Doctrinal statements", "default": true}
+    ], "required": true, "feeds": ["policy.human_only"]},
+    {"id": "B3", "part": "boundaries", "text": "May preachers use AI in sermon prep?", "type": "choice", "options": [
+      {"value": "not_at_all", "label": "Not at all"},
+      {"value": "research_only", "label": "Research and fact-checking only", "default": true},
+      {"value": "outlining", "label": "Research and outlining"}
+    ], "required": true, "feeds": ["policy.sermon_use", "ai_settings.sermon_mode"], "mapping": {"not_at_all": "sunday track disabled", "research_only": "sunday sermon_mode=research_only", "outlining": "sunday sermon_mode=outline"}},
+    {"id": "B4", "part": "boundaries", "text": "May the church use AI-generated images, voices or video?", "type": "choice", "options": [
+      {"value": "yes", "label": "Yes"},
+      {"value": "with_disclosure", "label": "Yes, with disclosure"},
+      {"value": "no", "label": "No", "default": true}
+    ], "required": true, "feeds": ["policy.media"]},
+
+    {"id": "T1", "part": "truth", "text": "Who checks AI-drafted teaching for doctrinal accuracy before it is used?", "type": "person", "required": true, "feeds": ["policy.doctrine_reviewer"]},
+    {"id": "T2", "part": "truth", "text": "What happens when AI output conflicts with Scripture or your tradition?", "type": "long", "required": true, "feeds": ["policy.conflict_rule"]},
+    {"id": "T3", "part": "truth", "text": "Must history, statistics and quotes from AI be checked against a real source before use?", "type": "choice", "options": [{"value": "yes", "label": "Yes", "default": true}, {"value": "no", "label": "No"}], "required": true, "feeds": ["policy.verification"]},
+
+    {"id": "X1", "part": "disclosure", "text": "When does the church say AI helped?", "type": "choice", "options": [
+      {"value": "never", "label": "Never"},
+      {"value": "mostly_ai", "label": "When content is mostly AI-generated", "default": true},
+      {"value": "always", "label": "Always"}
+    ], "required": true, "feeds": ["policy.disclosure"]},
+    {"id": "X2", "part": "disclosure", "text": "How should that disclosure read?", "type": "short", "required": false, "feeds": ["policy.disclosure_text"]},
+    {"id": "X3", "part": "disclosure", "text": "May AI ever speak to people as the church, such as a website chatbot or automatic replies?", "type": "choice", "options": [
+      {"value": "no", "label": "No", "default": true},
+      {"value": "factual_only", "label": "Only for facts like service times"},
+      {"value": "yes", "label": "Yes"}
+    ], "required": true, "feeds": ["policy.ai_facing_people"]},
+
+    {"id": "A1", "part": "accountability", "text": "Who owns this policy, and how often is it reviewed?", "type": "person_multi", "fields": [{"key": "owner", "type": "person"}, {"key": "review_cycle", "type": "choice", "options": ["every_6_months", "annually"]}], "required": true, "feeds": ["policy.owner", "policy.review_cycle"]},
+    {"id": "A2", "part": "accountability", "text": "How does someone report an AI mistake or misuse?", "type": "short", "required": true, "feeds": ["policy.reporting"]},
+    {"id": "A3", "part": "accountability", "text": "Who must read and acknowledge the policy?", "type": "multi", "options": [
+      {"value": "staff", "label": "Staff", "default": true},
+      {"value": "volunteer_leaders", "label": "Volunteers who lead"},
+      {"value": "leadership", "label": "Leadership", "default": true}
+    ], "required": true, "feeds": ["policy.acknowledgers"]},
+    {"id": "A4", "part": "accountability", "text": "Is there denominational guidance on AI you need to follow? Upload it if so.", "type": "short_upload", "required": false, "feeds": ["policy.denomination_guidance"]}
+  ]
+}

@@ -1,0 +1,43 @@
+Write a kids lesson for ages {{track.age_range}} on {{week.passage}}.
+
+Goal: every child leaves able to say the big idea in their own words.
+
+Rules:
+- Restate the big idea as one sentence of 12 words or fewer, using words
+  a 6-year-old knows. Explain any church word you must use (grace, Spirit,
+  sin) in one plain sentence.
+- Tell the story in 5 to 8 beats that follow the passage in order. The
+  leader reads the key verses aloud from {{track.translation}}; you supply
+  the beats around them.
+- Do not add details the text does not give. If tradition adds a detail,
+  leave it out.
+- Keep fear and violence at the level the text gives it, described
+  gently.
+- One opening activity that needs only common supplies, with no food,
+  flame, or small parts for under-5s.
+- Three questions: one about what happened, one about what it means,
+  one about this week.
+- One response: a short prayer the kids can repeat, and one thing to do
+  this week.
+- A take-home card for parents: the passage, the big idea, one dinner
+  question, and the sermon's big idea so families connect both rooms.
+
+"flags" carries anything the leader must decide, such as a contested
+detail or a missing profile position.
+
+Return JSON in this shape:
+{
+  "track": "kids",
+  "passage": "",
+  "big_idea_kids": "",
+  "memory_verse_ref": "",
+  "church_words": [{"word": "", "plain": ""}],
+  "opening_activity": {"name": "", "supplies": [], "steps": [], "connection": ""},
+  "story_beats": [{"beat": "", "read_aloud_ref": null}],
+  "questions": {"what_happened": "", "what_it_means": "", "this_week": ""},
+  "gospel_moment": "",
+  "response": {"prayer": "", "this_week": ""},
+  "take_home": {"passage": "", "big_idea": "", "dinner_question": "", "sermon_big_idea": ""},
+  "leader_notes": [],
+  "flags": []
+}

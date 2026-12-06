@@ -1,0 +1,103 @@
+{
+  "module": "planning",
+  "title": "Planning the Teaching Year",
+  "price": "paid",
+  "parts": [
+    {"key": "direction", "title": "Direction", "intro": "These answers set the arc's shape and who controls it."},
+    {"key": "alignment", "title": "Alignment", "intro": "These answers decide which tracks exist and how tightly each one follows Sunday."},
+    {"key": "theology", "title": "Theology and voice", "intro": "These answers become the guardrails every generated draft follows."},
+    {"key": "ownership", "title": "Ownership", "intro": "These answers name a person for every approval, so nothing ships without one."},
+    {"key": "rhythm", "title": "Rhythm", "intro": "These answers set the deadlines the planner enforces."},
+    {"key": "success", "title": "Success", "intro": "These answers become the questions in each block's retro."}
+  ],
+  "questions": [
+    {"id": "D1", "part": "direction", "text": "When does the teaching year start and end?", "type": "date_range", "required": true, "feeds": ["arc.start", "arc.end"]},
+    {"id": "D2", "part": "direction", "text": "What book, theme or story carries the year?", "type": "short", "required": true, "feeds": ["arc.subject"]},
+    {"id": "D3", "part": "direction", "text": "How is the year divided?", "type": "choice", "required": true, "options": [
+      {"value": "one_series", "label": "One long series"},
+      {"value": "quarterly_blocks", "label": "Quarterly blocks"},
+      {"value": "seasonal_series", "label": "Seasonal series"},
+      {"value": "mixed", "label": "A mix"}
+    ], "feeds": ["arc.structure"]},
+    {"id": "D4", "part": "direction", "text": "Which Sundays break the arc? Think Christmas, Easter, Pentecost, missions, baptisms, guest speakers.", "type": "list", "fields": [{"key": "date", "type": "date"}, {"key": "reason", "type": "short"}], "required": false, "feeds": ["arc.interruptions"]},
+    {"id": "D5", "part": "direction", "text": "By the end of the year, what should be different in your people because of this teaching?", "type": "long", "required": true, "feeds": ["arc.goal"]},
+    {"id": "D6", "part": "direction", "text": "Who sets the arc, and who can change a week after it is locked?", "type": "person_multi", "fields": [{"key": "arc_owner", "type": "person"}, {"key": "lock_authority", "type": "person_list"}], "required": true, "feeds": ["roles.arc_owner", "roles.lock_authority"]},
+
+    {"id": "A1", "part": "alignment", "text": "Which ministries will follow the arc?", "type": "multi", "required": true, "options": [
+      {"value": "sunday", "label": "Sunday service"},
+      {"value": "preschool", "label": "Preschool"},
+      {"value": "kids", "label": "Kids"},
+      {"value": "middle_school", "label": "Middle school"},
+      {"value": "high_school", "label": "High school"},
+      {"value": "students", "label": "Students (combined)"},
+      {"value": "young_adults", "label": "Young adults"},
+      {"value": "groups", "label": "Small groups"},
+      {"value": "mens_womens", "label": "Men's or women's groups"},
+      {"value": "worship", "label": "Worship planning"}
+    ], "feeds": ["tracks.enabled"], "v1_note": "v1 generates for sunday, kids, students and groups only. Other selections are stored and shown as 'coming soon'. middle_school and high_school map to the students generator with their own age_range."},
+    {"id": "A2", "part": "alignment", "text": "What ages or grades does each track serve?", "type": "per_track", "item_type": "short", "required": true, "feeds": ["tracks[].age_range"]},
+    {"id": "A3", "part": "alignment", "text": "What curriculum does each ministry use now, and will you keep it, pause it, or drop it?", "type": "per_track", "item_type": "list", "fields": [{"key": "curriculum", "type": "short"}, {"key": "status", "type": "choice", "options": ["keep", "pause", "drop", "none"]}], "required": false, "feeds": ["tracks[].curriculum_status"]},
+    {"id": "A4", "part": "alignment", "text": "How closely should each track follow Sunday?", "type": "per_track", "item_type": "choice", "options": [
+      {"value": "same_text", "label": "Same text that week"},
+      {"value": "same_theme", "label": "Same theme, different text"},
+      {"value": "same_block", "label": "Same block only"}
+    ], "required": true, "feeds": ["tracks[].alignment"]},
+    {"id": "A5", "part": "alignment", "text": "When do small groups meet relative to Sunday, and how often?", "type": "choice", "options": [
+      {"value": "weekly_after", "label": "Weekly, after Sunday"},
+      {"value": "weekly_before", "label": "Weekly, before Sunday"},
+      {"value": "biweekly", "label": "Every other week"},
+      {"value": "monthly", "label": "Monthly"},
+      {"value": "varies", "label": "Varies by group"}
+    ], "required": false, "feeds": ["church.groups_cadence"]},
+    {"id": "A6", "part": "alignment", "text": "Should worship planning see the arc, and how far ahead?", "type": "choice", "options": [
+      {"value": "no", "label": "No"},
+      {"value": "2_weeks", "label": "Yes, 2 weeks ahead"},
+      {"value": "4_weeks", "label": "Yes, 4 weeks ahead"},
+      {"value": "6_weeks", "label": "Yes, 6 weeks ahead"}
+    ], "required": false, "feeds": ["integrations.worship"]},
+
+    {"id": "T1", "part": "theology", "text": "What is your tradition or denomination? Upload a doctrinal statement if you have one.", "type": "short_upload", "required": true, "feeds": ["profile.tradition", "profile.doctrine_doc"]},
+    {"id": "T2", "part": "theology", "text": "Which Bible translation do you use, and does any track use a different one?", "type": "per_track", "item_type": "choice", "options": ["NIV", "ESV", "CSB", "NLT", "NIrV", "KJV", "NKJV", "NRSVue", "Other"], "include_default": true, "required": true, "feeds": ["profile.translation", "tracks[].translation"]},
+    {"id": "T3", "part": "theology", "text": "Which topics need extra care or a set position? Examples: baptism, communion, spiritual gifts, end times, sexuality. Say what your position is.", "type": "long", "required": false, "feeds": ["profile.sensitive_topics"]},
+    {"id": "T4", "part": "theology", "text": "What may AI draft for each track?", "type": "per_track", "item_type": "choice", "options": [
+      {"value": "full", "label": "A full draft"},
+      {"value": "outline", "label": "An outline"},
+      {"value": "prompts_only", "label": "Discussion prompts only"},
+      {"value": "none", "label": "Nothing"}
+    ], "required": true, "prefill_from": "responsible_ai.B1", "feeds": ["tracks[].ai_draft_scope"], "note": "For the sunday track this answer is replaced by Responsible AI B3 when that module is adopted."},
+    {"id": "T5", "part": "theology", "text": "What voice should guides have, and what words or framings should they avoid?", "type": "long", "required": false, "feeds": ["profile.voice"]},
+    {"id": "T6", "part": "theology", "text": "Does every week need a clear gospel moment, and how does your church describe the response to it?", "type": "long", "required": true, "feeds": ["profile.gospel_response"]},
+
+    {"id": "O1", "part": "ownership", "text": "Who owns and approves each track?", "type": "per_track", "item_type": "person", "required": true, "feeds": ["tracks[].owner"]},
+    {"id": "O2", "part": "ownership", "text": "Who approves when that owner is away?", "type": "per_track", "item_type": "person", "required": false, "feeds": ["tracks[].backup_owner"]},
+    {"id": "O3", "part": "ownership", "text": "Who should be able to view the plan without editing it?", "type": "multi", "options": [
+      {"value": "staff", "label": "Staff"},
+      {"value": "volunteers", "label": "Volunteer leaders"},
+      {"value": "leadership", "label": "Elders or council"}
+    ], "required": false, "feeds": ["roles.viewer_groups"]},
+    {"id": "O4", "part": "ownership", "text": "Where should finished guides go?", "type": "choice", "options": [
+      {"value": "drive", "label": "A Google Drive folder"},
+      {"value": "email", "label": "Email to the owner"},
+      {"value": "both", "label": "Both"}
+    ], "required": true, "feeds": ["export.destination"]},
+    {"id": "O5", "part": "ownership", "text": "Who should be told when a locked week changes?", "type": "person_list", "required": false, "feeds": ["notify.on_change"]},
+
+    {"id": "R1", "part": "rhythm", "text": "How many weeks before Sunday must a week's brief be locked?", "type": "number", "min": 1, "max": 12, "default": 4, "required": true, "feeds": ["rhythm.lock_lead_weeks"]},
+    {"id": "R2", "part": "rhythm", "text": "How many weeks of notice does each track need to prepare?", "type": "per_track", "item_type": "number", "required": false, "feeds": ["tracks[].lead_weeks"]},
+    {"id": "R3", "part": "rhythm", "text": "When do you plan the next block?", "type": "choice", "options": [
+      {"value": "start_of_quarter", "label": "At the start of each quarter"},
+      {"value": "mid_previous", "label": "Partway through the block before"}
+    ], "required": false, "feeds": ["rhythm.block_planning"]},
+    {"id": "R4", "part": "rhythm", "text": "When do you review a finished block, and who is in the room?", "type": "short", "required": false, "feeds": ["rhythm.retro"]},
+
+    {"id": "S1", "part": "success", "text": "At the end of the year, what would make leadership say the teaching worked?", "type": "long", "required": false, "feeds": ["goals.outcomes"]},
+    {"id": "S2", "part": "success", "text": "What will you watch?", "type": "multi", "options": [
+      {"value": "group_attendance", "label": "Group attendance"},
+      {"value": "kids_take_home", "label": "Kids take-home use"},
+      {"value": "student_retention", "label": "Student retention"},
+      {"value": "survey", "label": "A congregation survey"},
+      {"value": "stories", "label": "Stories"}
+    ], "required": false, "feeds": ["goals.measures"]},
+    {"id": "S3", "part": "success", "text": "In past years, what broke alignment between Sunday and the rest of the church?", "type": "long", "required": false, "feeds": ["goals.known_risks"]}
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "profile": {
+    "church_name": "Eval Church",
+    "tradition": "Global Methodist",
+    "translation": "NIV",
+    "voice": "Warm, direct, conversational. Avoid churchy jargon and guilt-driven language.",
+    "sensitive_topics": "",
+    "gospel_response": "We invite people to trust Jesus and follow him, and we describe that as receiving God's grace."
+  },
+  "church": {"groups_cadence": "weekly, after Sunday"},
+  "week": {
+    "date": "2027-01-03",
+    "block": "Q1: The Spirit Comes",
+    "passage": "Acts 1:1-11",
+    "big_idea": "Jesus didn't leave his people alone. He promised his Spirit and gave them a mission.",
+    "movements": [
+      {"claim": "Jesus proves he is alive and tells his followers to wait for the Spirit.", "ref": "Acts 1:1-5"},
+      {"claim": "They ask when; Jesus answers what: power and a mission.", "ref": "Acts 1:6-8"},
+      {"claim": "Jesus leaves, and the mission starts while we wait for his return.", "ref": "Acts 1:9-11"}
+    ],
+    "gospel_moment": "The Jesus who suffered and rose now reigns and will return, and he gives his Spirit to everyone who trusts him.",
+    "application": "Name your Jerusalem, the place you already are, and take one step of witness there this week.",
+    "hard_question": "Why would Jesus leave instead of staying?",
+    "themes": ["promise of the Spirit", "witness", "Jesus' return"],
+    "preacher_notes": "",
+    "previous_week": null,
+    "next_week": {"passage": "Acts 1:12-26"}
+  },
+  "tracks": [
+    {"key": "sunday", "age_range": "adults", "alignment": "same_text", "translation": "NIV", "ai_draft_scope": "full", "sermon_mode": "outline"},
+    {"key": "kids", "age_range": "K-5", "alignment": "same_text", "translation": "NIrV", "ai_draft_scope": "full"},
+    {"key": "students", "age_range": "grades 6-12", "alignment": "same_text", "translation": "NIV", "ai_draft_scope": "full"},
+    {"key": "groups", "age_range": "adults", "alignment": "same_text", "translation": "NIV", "ai_draft_scope": "full"}
+  ]
+}
