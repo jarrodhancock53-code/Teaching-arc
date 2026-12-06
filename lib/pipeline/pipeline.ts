@@ -237,7 +237,7 @@ async function generateTrackInner(env: PipelineEnv, draftId: string, opts: GenOp
   const history = [...draft!.owner_edits.history, { kind: (opts.ownerNote ? "regenerated" : "generated") as "generated" | "regenerated", at: nowIso(), by: opts.actorId ?? null, note: opts.ownerNote, content }];
   const status = !rev || hardFails(checks).length ? "needs_changes" : finalDraftStatus(rev.overall);
   await setDraft({ status, review: rev, content, auto_checks: checks, owner_edits: { ...draft!.owner_edits, history, last_error: rev ? undefined : "The second-pass review could not run. Review this draft carefully, or regenerate." } });
-  if (draft!.status === "stale") return; // unlocked while we were working: nothing to tell the owner
+  if ((draft as Draft).status === "stale") return; // unlocked while we were working: nothing to tell the owner
   await notify(store, church.id, [track.owner_member_id], { kind: "draft_ready", entity: "draft", entity_id: draftId, message: `${track.name} draft for ${week.passage} is ready for your review.` });
 
   // 6. alignment once nothing is still queued or generating for this version

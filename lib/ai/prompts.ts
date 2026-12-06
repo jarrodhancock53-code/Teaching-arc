@@ -5,7 +5,7 @@ import { PROMPT_FILES, TRACK_KINDS, type AiKind } from "@/lib/schemas/ai";
 const root = () => process.cwd();
 
 export function readContentFile(...parts: string[]): string {
-  return fs.readFileSync(path.join(root(), ...parts), "utf8");
+  return fs.readFileSync(path.join(/*turbopackIgnore: true*/ root(), ...parts), "utf8");
 }
 
 export function loadPrompt(kind: AiKind): string {
