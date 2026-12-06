@@ -158,7 +158,7 @@ export default function TranscriptReview({ params }: { params: Promise<{ module:
           <label htmlFor="tx" className="mb-1 block font-medium">Or paste the transcript</label>
           <Textarea id="tx" rows={10} value={text} onChange={(e) => setText(e.target.value)} />
           <Button className="mt-3" disabled={!text.trim() || !!busy} onClick={runExtract}>Find the answers</Button>
-          <p className="mt-2 text-[0.95rem] text-slate-700">Passages about a named person's health, family, conduct, finances or work are excluded and are not quoted.</p>
+          <p className="mt-2 text-[0.95rem] text-slate-700">Passages about a named person&apos;s health, family, conduct, finances or work are excluded and are not quoted.</p>
         </Card>
       )}
 

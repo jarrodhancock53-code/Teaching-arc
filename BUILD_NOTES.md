@@ -42,10 +42,84 @@ Section 8 as written, plus `/login` (site password page), `/api/login`, `/api/ai
 Hand-convert each benchmark section into JSON in `lib/ai/fixtures/` (`track_sunday.json`, `track_kids.json`, `track_students.json`, `track_groups.json`, plus `second_pass_review_*`, `alignment_check`, `arc_draft`, `coverage_check`, `transcript_extract`, `module_generate`, `eval_judge`). Fields the benchmark doesn't spell out are filled with plausible text that stays inside the benchmark's claims. Every fixture is validated against its zod schema and the automated checks in a unit test. For input other than Acts 1:1-11, mock mode builds schema-valid drafts from the brief itself (labelled as mock) so locking other weeks also works.
 
 ## 1. Assumptions and decisions
-(filled in as the build proceeds)
+When the spec was silent I chose the most restrictive behavior.
+
+**AI layer**
+- Track generators send `shared_system.txt` as the system prompt, and the filled track prompt plus the input JSON as the user message.
+- Replies are validated with zod, with up to 2 retries. Mock mode is on when `MOCK_AI=1` or no key is set.
+- Mock fixtures are returned verbatim for the Acts 1:1-11 benchmark. Any other passage gets schema-valid drafts built from the brief, labelled as mock.
+- Rate limit is in memory, per IP, per server instance (resets on cold start).
+
+**Permissions (UI-only, no real auth in M0)**
+- Owners and backups must hold the `track_owner` role. Backups can approve but not edit or regenerate.
+- Admins and planners cannot edit, regenerate or approve a track unless they own it. Everyone can open a track review read-only.
+- Members are never deleted. The church always keeps at least one admin.
+- Locked briefs are read-only. Editing an approved draft clears the approval.
+- Approving a `needs_changes` draft needs an acknowledgement checkbox. Hard check failures block approval.
+- Retrying a failed or interrupted draft is allowed for admin, planner or the owner.
+
+**Planning module and settings**
+- Adoption derives settings from confirmed answers, not from the model's `planner_record`.
+- Adopting Planning never replaces an arc that already has weeks (rule 6, avoids deleting data). It keeps the arc and returns a warning.
+- T4 left open means AI scope `none`, so nothing drafts until an admin sets it.
+- Sunday scope mapping: B3 outlining → `outline`, research_only → `prompts_only`, not_at_all → `none`.
+- `middle_school`, `high_school` and the other extra tracks are stored as non-generating.
+- `adopting_body` is "the leadership team". `keep_transcript` is always false. Uploaded files keep only the file name.
+
+**Pipeline**
+- Generation → checks → regenerate once on hard fail → second-pass review → regenerate once on `needs_changes` → status → notify owner → alignment once nothing is queued or generating.
+- Conditional atomic writes (`update(..., {unless})`) stop a draft that went stale (unlock mid-run) from being overwritten.
+- Alignment re-runs are debounced (`NEXT_PUBLIC_ALIGNMENT_DEBOUNCE_MS`, default 30000).
+- Outside-reference limit counts distinct references (2). Bare chapters in prose are ignored; relative references resolve only inside the passage's chapters.
+- Coverage check runs manually only (no 60 s auto-run).
+
+**Other**
+- Deadline notifications are not generated in M0 (no cron); deadlines show on Home only.
+- Drive connection is a disabled placeholder. Export is a preview plus a markdown download.
+- Seed: Sample Church, 6 members, 4 tracks, 2027 Acts arc, 12 Q1 weeks. Week 1 locked with fixture drafts, week 2 (Acts 1:12-26) brief_ready, week 3 partial. Easter 2027-03-28 is an interruption in Q2.
+- TypeScript is pinned to 6.0 because typescript-eslint does not support TS 7. The React-compiler lint rules `set-state-in-effect` and `refs` are warnings, not errors, because the code uses load-on-mount effects deliberately.
 
 ## 2. Open questions for the product owner
-(filled in as the build proceeds)
+1. Re-adopting Planning when an arc already has weeks: keep the arc and warn (current), or offer a guarded replace?
+2. Should `middle_school` / `high_school` become generating tracks, or stay as non-generating extras?
+3. T4 left open: is "no AI drafting until an admin decides" right?
+4. Should a daily deadline notification be added (needs a cron; Phase 2 has `/api/cron/deadlines`)?
+5. Should backups be able to edit and regenerate, or approve only?
+6. Hosted build: choose the `SITE_PASSWORD` and `AI_HOURLY_LIMIT` to set in Vercel.
 
 ## 3. Gaps in the spec that a screen needed
-(filled in as the build proceeds)
+- Where a track generator's filled prompt goes (system vs user message).
+- What "adopt" does when the arc already exists.
+- How Sunday scope maps from the Planning answers.
+- Behavior for T4 left open.
+- Whether backups may edit.
+- What approving a `needs_changes` draft requires.
+- Whether editing an approved draft keeps the approval.
+- How outside references are counted, and how relative references like "v. 5" resolve.
+- What the Drive screen does before Phase 2.
+
+## 4. Summary (end of M0)
+
+**What works** (M0 done list)
+- Every section 8 screen: Home, Setup, Settings, Arc, Block, Week brief, Week view, Track review, Glance, and the module questionnaire, transcript and output screens. Role switcher gates each by role (hidden or read-only).
+- Lock pipeline: locking Acts 1:12-26 yields four drafts, second-pass reviews and an alignment result (in mock mode here). Unlock marks drafts stale.
+- Reset, export and import in Settings.
+- Hosted build: with `SITE_PASSWORD` set, pages redirect to `/login`, `/api/*` returns 401 without the cookie, and `AI_HOURLY_LIMIT` returns 429 with a friendly message. I verified this by running the production build with `SITE_PASSWORD=hunter2 AI_HOURLY_LIMIT=3`.
+- README covers local run, Vercel deploy, env vars and mock mode. No secrets are committed (`.env.local` is ignored).
+
+**What is mocked**
+- All AI output (no key). Fixtures come from `evals/acts-1-1-11/benchmarks.md`. Drive, email and deadline notifications are not part of M0.
+
+**Test results**
+- Unit: 107 passed (9 files). RLS tests are excluded as the spec allows.
+- E2E (Playwright, mock mode): 4 passed, including the full 12.4 flow, role gating, and reset/export/import.
+- `pnpm typecheck` clean; `pnpm lint` 0 errors (15 warnings); `pnpm build` passes.
+- `pnpm eval --mock` runs the eval runner end to end. It is a plumbing check, not a quality result.
+
+**Not verified**
+- The real-key path. No key was available, so "with a real key, locking Acts 1:12-26 gives four drafts" and `pnpm eval` have not run against the real model.
+
+**What I need from you**
+- An `ANTHROPIC_API_KEY` (with a spending limit) to run the real-key check and `pnpm eval`.
+- Answers to the open questions above.
+- A `SITE_PASSWORD` for the Vercel deployment.

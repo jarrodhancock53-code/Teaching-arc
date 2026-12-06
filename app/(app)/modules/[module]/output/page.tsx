@@ -82,7 +82,7 @@ export default function ModuleOutput({ params }: { params: Promise<{ module: str
           ))}
           {run.status === "generated" && (
             <Card title="Adopt">
-              <p className="mb-3">Adopting applies these answers to the church's settings{module === "planning" ? ", tracks, arc and blocks" : " and the Sunday track"}. Only an admin can do this, and it is recorded.</p>
+              <p className="mb-3">Adopting applies these answers to the church&apos;s settings{module === "planning" ? ", tracks, arc and blocks" : " and the Sunday track"}. Only an admin can do this, and it is recorded.</p>
               <Button onClick={adopt}>Adopt these settings</Button>
             </Card>
           )}
