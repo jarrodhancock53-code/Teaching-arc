@@ -3,7 +3,7 @@
  * placeholders they feed, so the generator (model or mock) never sees raw values.
  */
 import type { Member, Track, Church } from "@/lib/data/types";
-import { normOptions, humanize, TRACK_LABELS, selectedTracks, type ModuleDef, type Question } from "./engine";
+import { defaultDraftScope, normOptions, humanize, TRACK_LABELS, selectedTracks, type ModuleDef, type Question } from "./engine";
 
 export function joinList(items: string[]): string {
   if (items.length <= 1) return items[0] ?? "";
@@ -136,7 +136,7 @@ export function buildFeeds(def: ModuleDef, answers: Record<string, unknown>, ctx
   );
   put(
     "ai.draft_scope_by_track",
-    tracks.map((t) => `${TRACK_LABELS[t] ?? humanize(t)}: ${humanize(String(scope[t] ?? "none")).toLowerCase()}`).join("; "),
+    tracks.map((t) => `${TRACK_LABELS[t] ?? humanize(t)}: ${humanize(String(scope[t] ?? defaultDraftScope(t))).toLowerCase()}`).join("; "),
     "T4",
   );
   return { feed_values: values, feed_questions: fq };

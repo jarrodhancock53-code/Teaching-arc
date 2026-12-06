@@ -61,7 +61,7 @@ When the spec was silent I chose the most restrictive behavior.
 **Planning module and settings**
 - Adoption derives settings from confirmed answers, not from the model's `planner_record`.
 - Adopting Planning never replaces an arc that already has weeks (rule 6, avoids deleting data). It keeps the arc and returns a warning.
-- T4 left open means AI scope `none`, so nothing drafts until an admin sets it.
+- T4 left open (owner decision, option 2): Sunday defaults to `outline`; kids, students and groups to `full`; other tracks to `none`. An adopted Responsible AI run (B1/B3) still wins. An admin can change any of these in Settings. See `defaultDraftScope` in `lib/modules/engine.ts`.
 - Sunday scope mapping: B3 outlining → `outline`, research_only → `prompts_only`, not_at_all → `none`.
 - Middle school and high school share one combined `students` track (owner decision): choosing either in A1 gives the `students` track. Other extra tracks (preschool, young adults, and so on) are stored as non-generating.
 - `adopting_body` is "the leadership team". `keep_transcript` is always false. Uploaded files keep only the file name.
@@ -80,17 +80,16 @@ When the spec was silent I chose the most restrictive behavior.
 - TypeScript is pinned to 6.0 because typescript-eslint does not support TS 7. The React-compiler lint rules `set-state-in-effect` and `refs` are warnings, not errors, because the code uses load-on-mount effects deliberately.
 
 ## 2. Open questions for the product owner
-Answered: re-adopting Planning keeps the arc and warns (keep as is); middle and high school share one `students` track; deadline notification added; backups can edit.
+Answered: T4 left open uses per-track defaults (option 2); re-adopting Planning keeps the arc and warns (keep as is); middle and high school share one `students` track; deadline notification added; backups can edit.
 
 Still open:
-1. T4 left open: the owner does not want drafting blocked. Options are listed in the reply to the owner; this changes what AI may draft, so it stays at the restrictive default (scope `none`) until they pick.
-2. Hosted build: choose the `SITE_PASSWORD` and `AI_HOURLY_LIMIT` to set in Vercel.
+1. Hosted build: choose the `SITE_PASSWORD` and `AI_HOURLY_LIMIT` to set in Vercel.
 
 ## 3. Gaps in the spec that a screen needed
 - Where a track generator's filled prompt goes (system vs user message).
 - What "adopt" does when the arc already exists.
 - How Sunday scope maps from the Planning answers.
-- Behavior for T4 left open.
+- Behavior for T4 left open (now decided, see section 1).
 - Whether backups may edit.
 - What approving a `needs_changes` draft requires.
 - Whether editing an approved draft keeps the approval.

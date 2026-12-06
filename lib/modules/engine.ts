@@ -146,6 +146,19 @@ export function defaultAnswers(def: ModuleDef): Record<string, unknown> {
   return out;
 }
 
+/**
+ * AI draft scope when T4 is left open (owner decision): Sunday gets an outline, the other generating
+ * tracks a full draft, everything else nothing. An adopted Responsible AI run (B1/B3) still wins.
+ */
+export function defaultDraftScope(key: string, rai?: Record<string, unknown> | null): string {
+  if (rai) {
+    const pre = t4Prefill(rai, [key])[key];
+    if (pre) return pre;
+  }
+  if (key === "sunday") return "outline";
+  return GENERATING_TRACKS.includes(key) ? "full" : "none";
+}
+
 /** T4 prefill from the adopted Responsible AI run (B1), and sunday from B3. */
 export function t4Prefill(rai: Record<string, unknown> | null, tracks: string[]): Record<string, string> {
   const out: Record<string, string> = {};

@@ -78,3 +78,14 @@ describe("students track", () => {
     expect(selectedTracks({ A1: ["students", "high_school"] })).toEqual(["students"]);
   });
 });
+
+describe("T4 left open", () => {
+  it("defaults Sunday to outline and other generating tracks to full; Responsible AI still wins", async () => {
+    const { defaultDraftScope } = await import("@/lib/modules/engine");
+    expect(defaultDraftScope("sunday")).toBe("outline");
+    for (const k of ["kids", "students", "groups"]) expect(defaultDraftScope(k)).toBe("full");
+    expect(defaultDraftScope("preschool")).toBe("none");
+    expect(defaultDraftScope("kids", { B1: ["group_guides"] })).toBe("none");
+    expect(defaultDraftScope("sunday", { B1: [], B3: "research_only" })).toBe("prompts_only");
+  });
+});

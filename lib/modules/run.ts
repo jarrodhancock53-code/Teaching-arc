@@ -6,7 +6,7 @@ import { can } from "@/lib/auth/can";
 import { audit } from "@/lib/notify/notify";
 import { chunkTranscript, mergeExtractions, type MergedExtraction } from "./transcript";
 import type { ModuleDef, Question } from "./engine";
-import { GENERATING_TRACKS, normOptions, selectedTracks, sermonModeFromB3, sundayScopeFromB3, TRACK_LABELS, humanize } from "./engine";
+import { defaultDraftScope, GENERATING_TRACKS, normOptions, selectedTracks, sermonModeFromB3, sundayScopeFromB3, TRACK_LABELS, humanize } from "./engine";
 import { answerText, buildFeeds } from "./feeds";
 import type { ModuleGenerateResult, TranscriptResult } from "@/lib/schemas/ai";
 import { addDays } from "@/lib/data/helpers";
@@ -183,7 +183,7 @@ async function adoptPlanning(env: PipelineEnv, def: ModuleDef, a: Record<string,
       alignment: ((align[key] as string) ?? existing?.alignment ?? "same_text") as Track["alignment"],
       translation: t2?.tracks?.[key] ?? t2?.default ?? existing?.translation ?? church.profile.translation,
       // Responsible AI B3 replaces T4 for the sunday track when that module is adopted.
-      ai_draft_scope: (key === "sunday" && rai ? sundayScopeFromB3(rai.answers["B3"] as string) : (scope[key] as string) ?? existing?.ai_draft_scope ?? "none") as Track["ai_draft_scope"],
+      ai_draft_scope: (key === "sunday" && rai ? sundayScopeFromB3(rai.answers["B3"] as string) : (scope[key] as string) ?? existing?.ai_draft_scope ?? defaultDraftScope(key, rai?.answers)) as Track["ai_draft_scope"],
       sermon_mode: key === "sunday" ? (sundayMode && sundayMode !== "disabled" ? sundayMode : existing?.sermon_mode ?? "outline") : null,
       enabled: !sundayDisabled,
       generates,
