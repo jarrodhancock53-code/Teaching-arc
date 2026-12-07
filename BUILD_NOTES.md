@@ -77,6 +77,7 @@ When the spec was silent I chose the most restrictive behavior.
 - Deadline notifications (owner decision): `checkDeadlines` notifies admins and planners once per week and deadline date when an unlocked week's lock deadline is within 7 days or past. With no cron in phase 1, it runs when Home opens; phase 2 should call it from `/api/cron/deadlines`.
 - Drive connection is a disabled placeholder. Export is a preview plus a markdown download.
 - Seed: Sample Church, 6 members, 4 tracks, 2027 Acts arc, 12 Q1 weeks. Week 1 locked with fixture drafts, week 2 (Acts 1:12-26) brief_ready, week 3 partial. Easter 2027-03-28 is an interruption in Q2.
+- Planning A4 ("How closely should each track follow Sunday?") has no Sunday row: Sunday is the anchor, so its alignment is always `same_text`, it is excluded from the required check, and it never blocks Submit. Only A4 is affected; no other per_track question or Responsible AI question has this problem (`perTrackKeys` in `lib/modules/engine.ts`).
 - TypeScript is pinned to 6.0 because typescript-eslint does not support TS 7. The React-compiler lint rules `set-state-in-effect` and `refs` are warnings, not errors, because the code uses load-on-mount effects deliberately.
 
 ## 2. Open questions for the product owner
@@ -110,8 +111,8 @@ Still open:
 - All AI output (no key). Fixtures come from `evals/acts-1-1-11/benchmarks.md`. The Drive connection is a disabled placeholder and no email is sent; deadline notifications are in-app only.
 
 **Test results**
-- Unit: 110 passed (9 files). RLS tests are excluded as the spec allows.
-- E2E (Playwright, mock mode): 4 passed (4 of 4), including the full 12.4 flow, role gating, and reset/export/import.
+- Unit: 115 passed (9 files). RLS tests are excluded as the spec allows.
+- E2E (Playwright, mock mode): 5 passed (5 of 5), including the full 12.4 flow, role gating, and reset/export/import.
 - `pnpm typecheck` clean; `pnpm lint` 0 errors (15 warnings); `pnpm build` passes.
 - `pnpm eval --mock` runs the eval runner end to end. It is a plumbing check, not a quality result.
 

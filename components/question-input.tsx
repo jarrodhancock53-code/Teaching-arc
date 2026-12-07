@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Button, Input, Select, Textarea } from "@/components/ui";
-import { normOptions, selectedTracks, TRACK_LABELS, humanize, type FieldDef, type Question } from "@/lib/modules/engine";
+import { normOptions, perTrackKeys, selectedTracks, TRACK_LABELS, humanize, type FieldDef, type Question } from "@/lib/modules/engine";
 import type { Member } from "@/lib/data/types";
 
 export interface InputCtx {
@@ -173,7 +173,7 @@ export function QuestionInput({ q, value, onChange, ctx }: Props) {
               </Select>
             </div>
           )}
-          {tracks.map((t) => {
+          {perTrackKeys(q, ctx.answers).map((t) => {
             const lab = TRACK_LABELS[t] ?? humanize(t);
             const v = per[t];
             return (

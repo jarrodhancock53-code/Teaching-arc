@@ -128,7 +128,7 @@ export function buildFeeds(def: ModuleDef, answers: Record<string, unknown>, ctx
     tracks.map((t) => ({
       name: TRACK_LABELS[t] ?? humanize(t),
       age_range: String(ages[t] ?? ""),
-      alignment: humanize(String(align[t] ?? "")).toLowerCase(),
+      alignment: humanize(String(t === "sunday" ? "same_text" : align[t] ?? "")).toLowerCase(),
       owner: memberName(owners[t], ctx.members),
       lead_weeks: String(leads[t] ?? a["R1"] ?? ""),
     })),

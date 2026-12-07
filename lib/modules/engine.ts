@@ -69,6 +69,15 @@ export function selectedTracks(answers: Record<string, unknown>): string[] {
   return [...new Set(keys)];
 }
 
+/**
+ * Tracks that get a row in a per_track question. Planning A4 ("How closely should each track follow
+ * Sunday?") has no row for Sunday: it is the anchor, so its alignment is always same_text.
+ */
+export function perTrackKeys(q: Pick<Question, "id">, answers: Record<string, unknown>): string[] {
+  const tracks = selectedTracks(answers);
+  return q.id === "A4" ? tracks.filter((t) => t !== "sunday") : tracks;
+}
+
 /** Value that counts as "answered". Required questions gate Submit. */
 export function isAnswered(q: Question, v: unknown, answers: Record<string, unknown> = {}): boolean {
   if (v === undefined || v === null) return false;
@@ -113,7 +122,7 @@ export function isAnswered(q: Question, v: unknown, answers: Record<string, unkn
       const r = v as { default?: string; tracks?: Record<string, unknown> } & Record<string, unknown>;
       if (q.include_default) return !!r.default && String(r.default).length > 0;
       const per = (r.tracks ?? r) as Record<string, unknown>;
-      return tracks.every((t) => {
+      return perTrackKeys(q, answers).every((t) => {
         const x = per[t];
         if (q.item_type === "number") return typeof x === "number";
         if (q.item_type === "list") return Array.isArray(x) && x.length > 0;

@@ -180,7 +180,8 @@ async function adoptPlanning(env: PipelineEnv, def: ModuleDef, a: Record<string,
     const fields = {
       key, name: TRACK_LABELS[key] ?? humanize(key),
       age_range: (ages[key] as string) ?? existing?.age_range ?? "",
-      alignment: ((align[key] as string) ?? existing?.alignment ?? "same_text") as Track["alignment"],
+      // Sunday is the anchor for A4, so it is always same_text.
+      alignment: (key === "sunday" ? "same_text" : (align[key] as string) ?? existing?.alignment ?? "same_text") as Track["alignment"],
       translation: t2?.tracks?.[key] ?? t2?.default ?? existing?.translation ?? church.profile.translation,
       // Responsible AI B3 replaces T4 for the sunday track when that module is adopted.
       ai_draft_scope: (key === "sunday" && rai ? sundayScopeFromB3(rai.answers["B3"] as string) : (scope[key] as string) ?? existing?.ai_draft_scope ?? defaultDraftScope(key, rai?.answers)) as Track["ai_draft_scope"],
