@@ -10,6 +10,15 @@ export interface AiClient {
   call<T = unknown>(kind: AiKind, input: Record<string, unknown>): Promise<AiResult<T>>;
 }
 
+/** A readable message for a reply that is not JSON, such as Vercel's HTML or plain-text error pages. */
+export function nonJsonError(status: number, raw: string): string {
+  const code = raw.match(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+){1,}\b/)?.[0]; // e.g. FUNCTION_INVOCATION_TIMEOUT
+  if (status === 504 || code === "FUNCTION_INVOCATION_TIMEOUT") {
+    return `The server took too long to answer (HTTP ${status}${code ? `, ${code}` : ""}). Nothing was lost. Try again; long drafts are split into smaller parts.`;
+  }
+  return `The server sent an error that was not in the expected format (HTTP ${status}${code ? `, ${code}` : ""}). Try again, and tell an admin if it keeps happening.`;
+}
+
 /** Browser implementation: POST to /api/ai/[kind], then log a model_calls row in the store. */
 export function createAiClient(store: DataStore): AiClient {
   return {
@@ -23,8 +32,10 @@ export function createAiClient(store: DataStore): AiClient {
           window.location.href = "/login";
           return { ok: false, error: "Password required" };
         }
-        const body = await res.json().catch(() => null);
-        if (!body) result = { ok: false, error: `The server returned an unreadable response (${res.status}).` };
+        const raw = await res.text().catch(() => "");
+        let body: { ok?: boolean; data?: unknown; meta?: typeof meta; error?: string; inputError?: boolean; rateLimited?: boolean } | null = null;
+        try { body = raw ? JSON.parse(raw) : null; } catch { body = null; }
+        if (!body) result = { ok: false, error: nonJsonError(res.status, raw) };
         else if (body.ok) {
           meta = body.meta ?? {};
           result = { ok: true, data: body.data as T, mock: !!body.meta?.mock };

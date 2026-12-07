@@ -191,9 +191,22 @@ export interface WeekAlignment extends ChurchScoped {
   result: AlignmentResult;
   glance: AlignmentResult["week_at_a_glance"];
 }
+/** Where a chunked block draft stands. Absent on drafts made in one piece; absent means complete. */
+export interface ArcDraftProgress {
+  total: number;
+  /** Sundays not yet given a passage. */
+  remaining: string[];
+  /** Week positions (1-based, among the block's available Sundays) each finished part covered. */
+  parts: { from: number; to: number }[];
+  part_summaries: string[];
+  complete: boolean;
+  /** Why drafting stopped before the end, if it did. */
+  error: string | null;
+}
 export interface ArcDraft extends ChurchScoped {
   block_id: string;
   result: ArcDraftResult;
+  progress?: ArcDraftProgress;
 }
 export interface CoverageReport extends ChurchScoped {
   scope: "block" | "arc";
