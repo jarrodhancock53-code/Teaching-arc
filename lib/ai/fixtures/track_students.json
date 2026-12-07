@@ -1,0 +1,44 @@
+{
+  "track": "students",
+  "passage": "Acts 1:1-11",
+  "big_idea_students": "Jesus didn't leave his people alone. He promised his Spirit and gave them a mission.",
+  "opening_tension": "We want to know what's next before we commit. The disciples did too; their first question was about timing.",
+  "movements": [
+    {
+      "ref": "Acts 1:1-5",
+      "says": "Jesus proves he's alive and tells them to wait.",
+      "meant_then": "The first readers heard that the risen Jesus was real and that the promise came before the work.",
+      "means_now": "Receiving comes before doing; you don't have to earn the power to follow him."
+    },
+    {
+      "ref": "Acts 1:6-8",
+      "says": "They ask \"when,\" and he answers \"what\": power and a mission.",
+      "meant_then": "They wanted a timeline for the kingdom; Jesus gave them a job starting where they were.",
+      "means_now": "You may not get the whole plan, but you get the next step and the help to take it."
+    },
+    {
+      "ref": "Acts 1:9-11",
+      "says": "He leaves, and the question becomes what they do while he's gone.",
+      "meant_then": "The disciples were told to stop staring at the sky; he will return, and the mission is for now.",
+      "means_now": "Waiting for Jesus' return is not passive; it is witness in the place you already are."
+    }
+  ],
+  "hard_question": {
+    "question": "Why would Jesus leave instead of staying?",
+    "response": "The passage answers in part: he promised the Spirit (1:5, 8), so his people are not alone. Allowed cross-reference: John 16:7. The text does not answer every part of the question, and a leader should say so.",
+    "flagged": false
+  },
+  "leader_story_prompt": "[LEADER STORY: a time you wanted to know the whole plan before taking the first step]",
+  "gospel_moment": "The Jesus who suffered and rose now reigns and will return, and he gives his Spirit to everyone who trusts him.",
+  "group_questions": [
+    "What does Jesus tell the disciples to wait for, and why do you think he makes them wait?",
+    "The disciples ask \"when.\" What does Jesus answer instead?",
+    "Why might it be easier to ask about timing than to take a step?",
+    "Who is in your \"Jerusalem,\" the place you already are?",
+    "What is one honest conversation about faith you could have this week?"
+  ],
+  "deeper_question": "Jesus says the Spirit gives power to be his witnesses. What does that power look like in an ordinary school week?",
+  "weekly_challenge": "Name your \"Jerusalem\" (the place you already are) and one person there. Have one honest conversation about faith with them by Saturday.",
+  "parent_text": "This week we studied Acts 1. Ask your student: \"What is your Jerusalem?\"",
+  "flags": []
+}

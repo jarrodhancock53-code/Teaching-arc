@@ -1,0 +1,50 @@
+{
+  "track": "kids",
+  "passage": "Acts 1:1-11",
+  "big_idea_kids": "Jesus promised his Spirit and gave us a job to do.",
+  "memory_verse_ref": "Acts 1:8",
+  "church_words": [
+    { "word": "Holy Spirit", "plain": "The Holy Spirit is God himself, with us and helping us follow Jesus." }
+  ],
+  "opening_activity": {
+    "name": "Pass the message",
+    "supplies": [],
+    "steps": [
+      "Kids line up in a row.",
+      "Whisper a short message to the first child and pass it down the line.",
+      "The last child says the message out loud."
+    ],
+    "connection": "Jesus gave his friends a message to pass on, and he promised them help to do it."
+  },
+  "story_beats": [
+    { "beat": "After Jesus rose from the dead, he spent 40 days with his friends, showing them he was really alive.", "read_aloud_ref": "Acts 1:3" },
+    { "beat": "He told them to stay in Jerusalem and wait, because God was sending a gift: the Holy Spirit.", "read_aloud_ref": "Acts 1:4-5" },
+    { "beat": "His friends asked if Jesus was about to make Israel a kingdom again.", "read_aloud_ref": "Acts 1:6" },
+    { "beat": "Jesus said the timing belongs to God. Then he told them what they would get. Leader reads Acts 1:8 aloud.", "read_aloud_ref": "Acts 1:8" },
+    { "beat": "Jesus was taken up, and a cloud hid him.", "read_aloud_ref": "Acts 1:9" },
+    { "beat": "While his friends stared at the sky, two men dressed in white stood beside them.", "read_aloud_ref": "Acts 1:10" },
+    { "beat": "They said Jesus will come back the same way he left. Leader reads Acts 1:11 aloud.", "read_aloud_ref": "Acts 1:11" }
+  ],
+  "questions": {
+    "what_happened": "What did Jesus promise his friends?",
+    "what_it_means": "Why do you think Jesus gave them help before giving them a job?",
+    "this_week": "Who is one person you could tell about Jesus this week?"
+  },
+  "gospel_moment": "Jesus died for us and came back to life. He is with God now, and one day he will come back. He gives his Spirit to everyone who trusts him.",
+  "response": {
+    "prayer": "Jesus, thank you that you are alive. Help me tell someone about you this week. Amen.",
+    "this_week": "Tell one person one thing you know about Jesus."
+  },
+  "take_home": {
+    "passage": "Acts 1:1-11",
+    "big_idea": "Jesus promised his Spirit and gave us a job to do.",
+    "dinner_question": "If you could tell one person about Jesus this week, who would it be?",
+    "sermon_big_idea": "Jesus didn't leave his people alone. He promised his Spirit and gave them a mission."
+  },
+  "leader_notes": [
+    "Read Acts 1:8 and Acts 1:11 aloud from your Bible; do not paraphrase them as Scripture."
+  ],
+  "flags": [
+    "Verse 10 says \"two men dressed in white.\" Many read them as angels, but the text does not say so. Use the text's words and let kids ask."
+  ]
+}

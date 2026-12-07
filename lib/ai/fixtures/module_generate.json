@@ -1,0 +1,13 @@
+{
+  "module": "responsible_ai",
+  "documents": [
+    {
+      "kind": "staff_guidance",
+      "title": "Using AI at Sample Church: the short version",
+      "body_markdown": "# Using AI at Sample Church: the short version\n\n**Before you paste anything, ask:** would I be comfortable if the person this is about saw what I pasted? If not, don't paste it.\n\n## If something goes wrong\n\nTell the church office right away. Honest mistakes are how we learn; hiding them is the only real problem."
+    }
+  ],
+  "planner_settings": { "sermon_mode": "research_only" },
+  "planner_record": {},
+  "missing_sections": []
+}

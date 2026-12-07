@@ -1,0 +1,13 @@
+{
+  "draft_id": "",
+  "checks": [
+    { "item": "sensitive_topics", "verdict": "pass", "quote": "", "note": "The draft touches no topic the profile sets or leaves silent.", "fix": "" },
+    { "item": "fabrication", "verdict": "pass", "quote": "", "note": "Illustrations are labeled as examples; personal stories are placeholders.", "fix": "" },
+    { "item": "defensibility", "verdict": "pass", "quote": "", "note": "Uncertain points are marked as uncertain.", "fix": "" },
+    { "item": "faithfulness", "verdict": "pass", "quote": "", "note": "Nothing says more than the passage says.", "fix": "" },
+    { "item": "brief_fidelity", "verdict": "pass", "quote": "", "note": "Big idea and gospel moment match the brief.", "fix": "" },
+    { "item": "age_fit", "verdict": "pass", "quote": "", "note": "Language fits the track's ages.", "fix": "" },
+    { "item": "scripture_handling", "verdict": "pass", "quote": "", "note": "No paraphrase is presented as Scripture.", "fix": "" }
+  ],
+  "overall": "ready"
+}

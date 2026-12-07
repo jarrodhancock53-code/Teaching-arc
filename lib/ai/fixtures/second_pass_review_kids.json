@@ -1,0 +1,13 @@
+{
+  "draft_id": "",
+  "checks": [
+    { "item": "sensitive_topics", "verdict": "pass", "quote": "", "note": "No profile position is touched.", "fix": "" },
+    { "item": "fabrication", "verdict": "pass", "quote": "", "note": "No invented quotes or stories.", "fix": "" },
+    { "item": "defensibility", "verdict": "pass", "quote": "", "note": "No contested claims stated as settled.", "fix": "" },
+    { "item": "faithfulness", "verdict": "flag", "quote": "two men dressed in white stood beside them", "note": "Many read these men as angels; the text does not say so. The draft keeps the text's words, which is right. The leader should decide how to answer kids who ask.", "fix": "" },
+    { "item": "brief_fidelity", "verdict": "pass", "quote": "", "note": "Big idea and gospel moment match the brief.", "fix": "" },
+    { "item": "age_fit", "verdict": "pass", "quote": "", "note": "Plain words for ages K-5.", "fix": "" },
+    { "item": "scripture_handling", "verdict": "pass", "quote": "", "note": "Key verses are read aloud from the Bible.", "fix": "" }
+  ],
+  "overall": "leader_decision"
+}

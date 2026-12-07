@@ -1,0 +1,25 @@
+{
+  "module": "planning",
+  "answers": [
+    {
+      "id": "D2",
+      "status": "decided",
+      "proposed_answer": "Acts",
+      "confidence": "stated",
+      "quotes": [{ "text": "Decision D2: the book of Acts carries the year.", "speaker": "Pastor", "timestamp": "00:01:10" }],
+      "dissent": "",
+      "notes": ""
+    },
+    {
+      "id": "D3",
+      "status": "open",
+      "proposed_answer": null,
+      "confidence": "inferred",
+      "quotes": [{ "text": "Open D3: we have not decided whether to use quarters.", "speaker": "Associate", "timestamp": "00:02:30" }],
+      "dissent": "",
+      "notes": "Left open by the room."
+    }
+  ],
+  "excluded_segments": [{ "location": "00:12:00-00:13:10", "reason": "Pastoral care of a named person." }],
+  "summary": { "decided": 1, "open": 1, "dissent": 0, "not_discussed": 0 }
+}
