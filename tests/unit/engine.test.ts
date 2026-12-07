@@ -89,3 +89,40 @@ describe("T4 left open", () => {
     expect(defaultDraftScope("sunday", { B1: [], B3: "research_only" })).toBe("prompts_only");
   });
 });
+
+describe("Planning A4 has no Sunday row", () => {
+  const base = {
+    ...defaultAnswers(planning),
+    D1: { start: "2028-01-02", end: "2028-12-24" }, D2: "Luke", D3: "one_series", D5: "x", R1: 6,
+    A1: ["sunday", "kids", "students"],
+    A2: { tracks: { sunday: "adults", kids: "K-5", students: "6-12" } },
+    T1: { text: "Methodist", file_name: null }, T2: { default: "ESV", tracks: {} },
+    T4: { tracks: { sunday: "outline", kids: "full", students: "full" } }, T6: "gospel",
+    O1: { tracks: { sunday: "m1", kids: "m2", students: "m2" } }, O4: "both",
+    D6: { arc_owner: "m1", lock_authority: ["m1"] },
+  };
+  it("lists every selected track except sunday", async () => {
+    const { perTrackKeys } = await import("@/lib/modules/engine");
+    expect(perTrackKeys(q(planning, "A4"), base)).toEqual(["kids", "students"]);
+    expect(perTrackKeys(q(planning, "A2"), base)).toEqual(["sunday", "kids", "students"]);
+  });
+  it("passes requiredMissing with no A4 value for sunday", () => {
+    const answers = { ...base, A4: { tracks: { kids: "same_text", students: "same_theme" } } };
+    expect(requiredMissing(planning, answers).map((x) => x.id)).toEqual([]);
+    expect(isAnswered(q(planning, "A4"), answers.A4, answers)).toBe(true);
+  });
+  it("still requires A4 for the other tracks", () => {
+    const answers = { ...base, A4: { tracks: { kids: "same_text" } } };
+    expect(requiredMissing(planning, answers).map((x) => x.id)).toEqual(["A4"]);
+  });
+  it("a Sunday-only selection has nothing to ask on A4", () => {
+    const answers = { ...base, A1: ["sunday"], A4: { tracks: {} } };
+    expect(isAnswered(q(planning, "A4"), answers.A4, answers)).toBe(true);
+  });
+  it("other tracks' A4 answers reach the feeds, and sunday reads as same text", () => {
+    const answers = { ...base, A4: { tracks: { kids: "same_text", students: "same_theme" } } };
+    const feeds = buildFeeds(planning, answers, { members: [] });
+    expect(JSON.stringify(feeds.feed_values)).toContain("same theme");
+    expect(JSON.stringify(feeds.feed_values)).toContain("same text");
+  });
+});
