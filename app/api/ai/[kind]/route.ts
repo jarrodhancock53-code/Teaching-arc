@@ -3,7 +3,8 @@ import { AI_KINDS, type AiKind } from "@/lib/schemas/ai";
 import { callModel } from "@/lib/ai/call";
 import { GATE_COOKIE, checkRate, cookieValid, gateEnabled } from "@/lib/gate";
 
-export const maxDuration = 120;
+// Vercel Hobby with Fluid Compute allows up to 300 s. Long block drafts are also split into chunks (lib/pipeline/arc.ts); chunking is the real fix.
+export const maxDuration = 300;
 
 function clientIp(req: Request): string {
   return (req.headers.get("x-forwarded-for")?.split(",")[0] ?? req.headers.get("x-real-ip") ?? "local").trim();

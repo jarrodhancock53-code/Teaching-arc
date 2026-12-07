@@ -6,13 +6,14 @@ import { Badge, Button, Card, Notice, PageTitle } from "@/components/ui";
 import { WeekBadge, fmtDate } from "@/components/status";
 import { Guard } from "@/components/guard";
 import { can } from "@/lib/auth/can";
-import { acceptAll, acceptProposal, draftBlock, isProtectedWeek, runCoverage } from "@/lib/pipeline/arc";
+import { acceptAll, acceptProposal, draftBlock, isProtectedWeek, runCoverage, type DraftProgressEvent } from "@/lib/pipeline/arc";
 
 export default function BlockView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { me, env } = useApp();
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState<{ tone: "red" | "green"; text: string } | null>(null);
+  const [progress, setProgress] = useState<DraftProgressEvent | null>(null);
   const { data } = useQuery(async (s) => {
     const [block, weeks, drafts, reports] = await Promise.all([s.get("blocks", id), s.list("weeks"), s.list("arc_drafts", { block_id: id }), s.list("coverage_reports")]);
     return { block, weeks: weeks.filter((w) => w.block_id === id).sort((a, b) => a.date.localeCompare(b.date)), proposal: drafts[0], report: reports.find((r) => r.block_id === id && r.scope === "block") };
@@ -28,6 +29,14 @@ export default function BlockView({ params }: { params: Promise<{ id: string }> 
     setBusy("");
     setMsg(r.ok ? { tone: "green", text: okText?.(r) ?? "Done." } : { tone: "red", text: r.error ?? "That did not work." });
   };
+  const unfinished = !!proposal?.progress && !proposal.progress.complete;
+  const draft = (resume: boolean) =>
+    run("draft", async () => {
+      const r = await draftBlock(env, id, me, { resume, onProgress: setProgress });
+      setProgress(null);
+      if (r.ok && !r.complete) return { ...r, ok: false, error: `Drafting stopped. ${r.error ?? ""} The parts that finished are kept below as proposals. Use Retry to carry on from the part that failed.` };
+      return r;
+    }, (r) => `Drafted ${(r.result as { weeks: unknown[] }).weeks.length} proposed weeks.`);
   const weekFor = (date: string) => weeks.find((w) => w.date === date);
   const props = proposal?.result.weeks ?? [];
   const pending = props.filter((p) => { const w = weekFor(p.date); return !(w && (w.passage === p.passage && w.working_title === p.working_title)); });
@@ -39,13 +48,37 @@ export default function BlockView({ params }: { params: Promise<{ id: string }> 
         sub={`${block.passage_range}. ${block.start_date} to ${block.end_date}${block.theme ? `. ${block.theme}` : ""}`}
         actions={can.runArcAI(me) ? (
           <>
-            <Button disabled={!!busy} onClick={() => run("draft", () => draftBlock(env, id, me), (r) => `Drafted ${(r.result as { weeks: unknown[] }).weeks.length} proposed weeks.`)}>{busy === "draft" ? "Drafting…" : "Draft this block"}</Button>
-            <Button variant="secondary" disabled={!!busy} onClick={() => run("cov", () => runCoverage(env, "block", id, me), () => "Coverage updated.")}>{busy === "cov" ? "Checking…" : "Check coverage"}</Button>
+            <Button disabled={!!busy} onClick={() => draft(false)}>{busy === "draft" ? "Drafting…" : "Draft this block"}</Button>
+            <Button variant="secondary" disabled={!!busy || unfinished} title={unfinished ? "Finish the draft first" : undefined} onClick={() => run("cov", () => runCoverage(env, "block", id, me), () => "Coverage updated.")}>{busy === "cov" ? "Checking…" : "Check coverage"}</Button>
           </>
         ) : undefined}
       >
         {block.name}
       </PageTitle>
+      {can.runArcAI(me) && (
+        <div className="mb-4">
+          {busy === "draft" ? (
+            <Notice>
+              <span role="status">
+                {progress
+                  ? `Drafting weeks ${[...progress.done.map((p) => `${p.from} to ${p.to}`), `${progress.current?.from} to ${progress.current?.to}`].join(", ")} of ${progress.total}…`
+                  : "Starting…"}{" "}
+                A full quarter can take a few minutes. Keep this page open.
+              </span>
+            </Notice>
+          ) : (
+            <p className="text-[0.95rem] text-slate-700">Drafting is done in parts of 4 to 6 weeks, so a full quarter can take a few minutes.</p>
+          )}
+        </div>
+      )}
+      {unfinished && busy !== "draft" && can.runArcAI(me) && (
+        <div className="mb-4">
+          <Notice tone="amber">
+            <p>{proposal!.progress!.error ?? "This draft is not finished."} {proposal!.result.weeks.length} of {proposal!.progress!.total} weeks are drafted. Coverage can be checked once the draft is finished.</p>
+            <div className="mt-2"><Button small disabled={!!busy} onClick={() => draft(true)}>Retry the failed part</Button></div>
+          </Notice>
+        </div>
+      )}
       {msg && <div className="mb-4"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
       {!can.runArcAI(me) && <div className="mb-4"><Notice>Block drafting and coverage are for planners and admins. You can read everything here.</Notice></div>}
 

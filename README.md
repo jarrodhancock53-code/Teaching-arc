@@ -27,6 +27,7 @@ With no `ANTHROPIC_API_KEY`, or with `MOCK_AI=1`, every AI call returns fixtures
 | `MOCK_AI` | `1` forces mock mode. |
 | `SITE_PASSWORD` | If set, every page and API route asks for it (hosted build). Empty disables the gate. |
 | `AI_HOURLY_LIMIT` | Max AI calls per IP per hour (default 60). In memory, per server instance. |
+| `AI_TIME_BUDGET_MS` | Time one AI call may spend on retries (default 120000). The first attempt always runs; a retry starts only if it should fit. |
 
 Optional: `NEXT_PUBLIC_ALIGNMENT_DEBOUNCE_MS` (default 30000) delays the alignment re-run after draft changes.
 

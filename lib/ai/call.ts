@@ -15,6 +15,17 @@ export type CallResult =
   | { ok: true; data: unknown; meta: CallMeta }
   | { ok: false; error: string; inputError?: boolean; meta: CallMeta };
 
+/** Output limit per kind. Arc drafts and coverage reports are long; everything else fits in 8192. */
+export const maxTokensFor = (kind: AiKind): number => (kind === "arc_draft" || kind === "coverage_check" ? 16000 : 8192);
+
+/** Total time one callModel may spend retrying. The first attempt always runs; a retry starts only if it should fit. */
+export const timeBudgetMs = (): number => {
+  const n = Number(process.env.AI_TIME_BUDGET_MS);
+  return Number.isFinite(n) && n > 0 ? n : 120_000;
+};
+/** One request must end before the route's 300 s limit (Vercel) kills the function. */
+const REQUEST_TIMEOUT_MS = 280_000;
+
 export const isMockMode = () => process.env.MOCK_AI === "1" || !process.env.ANTHROPIC_API_KEY;
 
 function stripFences(text: string): string {
@@ -49,7 +60,9 @@ export function parseReply(kind: AiKind, text: string): { ok: true; data: unknow
 /**
  * The call wrapper (spec 5.1). Loads the prompt file, fills placeholders from
  * the input, calls Anthropic (or returns a fixture in mock mode), validates,
- * and retries up to 2 more times on a parse or schema failure.
+ * and retries up to 2 more times on a parse or schema failure, within the time
+ * budget (AI_TIME_BUDGET_MS, default 120 s). A reply cut off at max_tokens is never
+ * retried: the same request would be cut off again.
  */
 export async function callModel(kind: AiKind, input: Record<string, unknown>): Promise<CallResult> {
   const started = Date.now();
@@ -76,16 +89,26 @@ export async function callModel(kind: AiKind, input: Record<string, unknown>): P
   const system = isTrackKind(kind) ? loadSharedSystem() : filled;
   const userBase = (isTrackKind(kind) ? `${filled}\n\nInput:\n` : "") + JSON.stringify(input, null, 2);
 
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 0, timeout: REQUEST_TIMEOUT_MS });
   const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
+  const budget = timeBudgetMs();
   let user = userBase;
   let lastError = "";
+  let lastAttemptMs = 0;
   for (let attempt = 1; attempt <= 3; attempt++) {
+    if (attempt > 1 && Date.now() - started + lastAttemptMs > budget) {
+      return { ok: false, error: `Stopped retrying: another attempt would go past the ${Math.round(budget / 1000)} second time limit for one AI call. Last problem: ${lastError}`, meta: finish() };
+    }
     meta.attempts = attempt;
+    const t0 = Date.now();
     try {
-      const res = await client.messages.create({ model, max_tokens: 8192, system, messages: [{ role: "user", content: user }] });
+      const res = await client.messages.create({ model, max_tokens: maxTokensFor(kind), system, messages: [{ role: "user", content: user }] });
+      lastAttemptMs = Date.now() - t0;
       meta.input_tokens += res.usage?.input_tokens ?? 0;
       meta.output_tokens += res.usage?.output_tokens ?? 0;
+      if (res.stop_reason === "max_tokens") {
+        return { ok: false, error: "The reply was cut off because it was too long. Try again with a smaller request, such as a shorter block.", meta: finish() };
+      }
       const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
       const parsed = parseReply(kind, text);
       if (parsed.ok) return { ok: true, data: parsed.data, meta: finish() };
@@ -93,8 +116,8 @@ export async function callModel(kind: AiKind, input: Record<string, unknown>): P
       lastError = parsed.error;
       user = `${userBase}\n\nYour previous reply failed validation: ${parsed.error}\nReturn only corrected JSON.`;
     } catch (e) {
+      lastAttemptMs = Date.now() - t0;
       lastError = (e as Error).message;
-      if (attempt === 3) break;
     }
   }
   return { ok: false, error: lastError || "Model call failed", meta: finish() };
