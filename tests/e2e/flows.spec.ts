@@ -83,8 +83,12 @@ test("12.4 end to end in mock mode", async ({ page }) => {
   for (const key of ["sunday", "kids", "students", "groups"]) await expect(page.locator(`#o-${key}`)).toBeVisible();
   await page.locator("#o-kids").selectOption({ label: "Kids Kim" });
   await page.locator("#o-sunday").selectOption({ label: "First Admin" }).catch(() => undefined);
-  // T4 was left open in the transcript, so no track may be drafted by AI until a person says so.
-  for (const key of ["kids", "students", "groups"]) {
+  // T4 was left open in the transcript, so the defaults apply, but the adopted Responsible AI run still wins:
+  // it allowed only small group guides and Sunday research and outlining. So Sunday is outline, groups is full,
+  // and kids and students stay at none until a person sets them.
+  await expect(page.locator("#sc-sunday")).toHaveValue("outline");
+  await expect(page.locator("#sc-groups")).toHaveValue("full");
+  for (const key of ["kids", "students"]) {
     await expect(page.locator(`#sc-${key}`)).toHaveValue("none");
     await page.locator(`#sc-${key}`).selectOption("full");
   }

@@ -84,6 +84,7 @@ Answered: T4 left open uses per-track defaults (option 2); re-adopting Planning 
 
 Still open:
 1. Hosted build: choose the `SITE_PASSWORD` and `AI_HOURLY_LIMIT` to set in Vercel.
+2. Real-key path not yet verified. Before the first real run, set a spending limit on the Anthropic key. Then run pnpm eval and lock Acts 1:12-26 once to confirm four drafts come back.
 
 ## 3. Gaps in the spec that a screen needed
 - Where a track generator's filled prompt goes (system vs user message).
@@ -106,11 +107,11 @@ Still open:
 - README covers local run, Vercel deploy, env vars and mock mode. No secrets are committed (`.env.local` is ignored).
 
 **What is mocked**
-- All AI output (no key). Fixtures come from `evals/acts-1-1-11/benchmarks.md`. Drive, email and deadline notifications are not part of M0.
+- All AI output (no key). Fixtures come from `evals/acts-1-1-11/benchmarks.md`. The Drive connection is a disabled placeholder and no email is sent; deadline notifications are in-app only.
 
 **Test results**
-- Unit: 107 passed (9 files). RLS tests are excluded as the spec allows.
-- E2E (Playwright, mock mode): 4 passed, including the full 12.4 flow, role gating, and reset/export/import.
+- Unit: 110 passed (9 files). RLS tests are excluded as the spec allows.
+- E2E (Playwright, mock mode): 4 passed (4 of 4), including the full 12.4 flow, role gating, and reset/export/import.
 - `pnpm typecheck` clean; `pnpm lint` 0 errors (15 warnings); `pnpm build` passes.
 - `pnpm eval --mock` runs the eval runner end to end. It is a plumbing check, not a quality result.
 
@@ -119,5 +120,5 @@ Still open:
 
 **What I need from you**
 - An `ANTHROPIC_API_KEY` (with a spending limit) to run the real-key check and `pnpm eval`.
-- Answers to the open questions above.
+- Answers to the open questions above (the `SITE_PASSWORD` and `AI_HOURLY_LIMIT` choices).
 - A `SITE_PASSWORD` for the Vercel deployment.

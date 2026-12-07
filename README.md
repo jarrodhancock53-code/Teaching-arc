@@ -38,6 +38,8 @@ Never commit `.env.local`. No secrets live in the repo.
 2. Add `SITE_PASSWORD`, `AI_HOURLY_LIMIT`, and optionally `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `MOCK_AI` in Project Settings.
 3. Deploy. Visitors are sent to `/login` until they enter the password. Data stays in each visitor's own browser.
 
+The in-memory rate limit is per server instance and trusts `x-forwarded-for`, so on Vercel it is a soft limit. The spending cap on the API key is the real protection.
+
 ## Tests
 
 ```bash
