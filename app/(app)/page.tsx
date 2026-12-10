@@ -60,9 +60,11 @@ export default function Home() {
                 const t = tracks.find((x) => x.id === d.track_id)!;
                 return (
                   <li key={d.id}>
-                    <RowLink href={`/weeks/${w.id}/tracks/${t.key}`} className="flex items-center justify-between gap-3">
-                      <span className="font-medium">{t.name}: {w.passage}</span>
-                      <DraftBadge status={d.status} />
+                    <RowLink href={`/weeks/${w.id}/tracks/${t.key}`}>
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="font-medium">{t.name}: {w.passage}</span>
+                        <DraftBadge status={d.status} />
+                      </span>
                     </RowLink>
                   </li>
                 );
@@ -120,7 +122,7 @@ export default function Home() {
               return (
                 <li key={m}>
                   {can.runModules(me) ? (
-                    <RowLink href={`/modules/${m}`} quiet className="flex items-center justify-between gap-3"><span>{moduleName(m)}</span>{badge}</RowLink>
+                    <RowLink href={`/modules/${m}`} quiet><span className="flex items-center justify-between gap-3"><span>{moduleName(m)}</span>{badge}</span></RowLink>
                   ) : (
                     <div className="flex min-h-11 items-center justify-between gap-3 px-3 py-2.5 text-slate-700"><span>{moduleName(m)}</span>{badge}</div>
                   )}

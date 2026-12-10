@@ -41,6 +41,8 @@ test("roles: screens are hidden or read-only for the wrong role", async ({ page 
 
 test("store controls: export, import and reset", async ({ page }) => {
   await page.goto("/settings");
+  await page.locator("summary", { hasText: "Church profile" }).click();
+  await page.locator("summary", { hasText: "Store controls" }).click();
   await page.getByLabel("Tradition").fill("Changed tradition");
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export data" }).click()]);
   const path = await download.path();

@@ -61,7 +61,7 @@ function PersonList({ value, onChange, ctx, id }: { value: string[]; onChange: (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-4">
         {ctx.members.map((m) => (
-          <label key={m.id} className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5" disabled={ctx.disabled} checked={value.includes(m.id)} onChange={() => onChange(value.includes(m.id) ? value.filter((x) => x !== m.id) : [...value, m.id])} />{m.name}</label>
+          <label key={m.id} className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" disabled={ctx.disabled} checked={value.includes(m.id)} onChange={() => onChange(value.includes(m.id) ? value.filter((x) => x !== m.id) : [...value, m.id])} />{m.name}</label>
         ))}
       </div>
       <PersonPicker id={`${id}-add`} label="Invite" value={undefined} onChange={(v) => !value.includes(v) && onChange([...value, v])} ctx={ctx} />
@@ -92,7 +92,7 @@ export function QuestionInput({ q, value, onChange, ctx }: Props) {
         <fieldset aria-label={q.text} className="grid gap-1 md:grid-cols-2">
           {opts.map((o) => {
             const cur = (value as string[]) ?? [];
-            return <label key={o.value} className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5" disabled={ctx.disabled} checked={cur.includes(o.value)} onChange={() => onChange(cur.includes(o.value) ? cur.filter((x) => x !== o.value) : [...cur, o.value])} />{o.label}</label>;
+            return <label key={o.value} className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" disabled={ctx.disabled} checked={cur.includes(o.value)} onChange={() => onChange(cur.includes(o.value) ? cur.filter((x) => x !== o.value) : [...cur, o.value])} />{o.label}</label>;
           })}
         </fieldset>
       );

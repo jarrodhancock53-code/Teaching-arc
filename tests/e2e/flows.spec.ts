@@ -61,6 +61,7 @@ test("12.4 end to end in mock mode", async ({ page }) => {
   await page.getByRole("button", { name: "Adopt these settings" }).click();
   await expect(page.getByText(/Adopted\. AI settings/)).toBeVisible();
   await page.goto("/settings");
+  await page.locator("summary", { hasText: "AI settings" }).click();
   await expect(page.getByLabel("Sermon preparation")).toHaveValue("outline");
 
   // 3. Planning by transcript.
