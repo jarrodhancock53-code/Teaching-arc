@@ -31,7 +31,7 @@ Audit and plan only. No app code has changed yet. Screenshots are in `docs/desig
 - Job: read a draft, trust it, approve or ask for a change.
 - Laws: Serial position, Von Restorff, Progressive disclosure, Cognitive load, Proximity.
 - Violations:
-  - On a phone the draft is about 1700px tall and **Approve is at the very bottom, under the draft and the sidebar** (the approver finds it only after scrolling about 2000px).
+  - On a phone the draft runs about 3400px and **Approve sits at the very bottom, under the draft**, so the approver scrolls past all of it before the one action the page exists for.
   - Read, Edit, Compare and Export are four equal-weight buttons.
   - Five sidebar cards (Approval, Regenerate, Automated checks, Second-pass review, History) stack at equal weight, though checks and review mostly say "pass".
   - The review notes are already pinned beside the lines they refer to, so the sidebar review list repeats them.
@@ -73,11 +73,11 @@ Audit and plan only. No app code has changed yet. Screenshots are in `docs/desig
 - Job: see the four tracks and whether they agree.
 - Laws: Serial position, Progressive disclosure, Proximity.
 - Violations:
-  - The Brief summary card (about 600px on a phone) comes before the four tracks, which are the point of the page.
+  - The Brief summary card (about 850px on a phone) comes before the four tracks, which are the point of the page.
   - Four track cards repeat "Only X can regenerate" lines.
 
 **Modules** (`modules/[module]/...`)
-- Job: answer about 20 to 30 questions without losing heart, then read the policy.
+- Job: answer 21 (Responsible AI) or 30 (Planning) questions without losing heart, then read the policy.
 - Laws: Goal-gradient, Zeigarnik, Cognitive load, Recognition over recall, Peak-end.
 - Violations:
   - One long page with no sense of how far along you are.
