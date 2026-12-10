@@ -28,6 +28,7 @@ export default function WeekView({ params }: { params: Promise<{ id: string }> }
   const allowed = can.viewWeekDetail(me, tracks);
   const live = currentDrafts(drafts, week);
   const summary = weekSummary(week, drafts.filter((d) => d.week_version === week.version));
+  // While drafts are still being written the summary reads "Locked", which the week badge already says.
   const align = aligns.find((a) => a.week_version === week.version);
   const generating = tracks.filter((t) => t.enabled && t.generates);
   const done = live.filter((d) => !isActiveDraft(d)).length;
@@ -55,7 +56,7 @@ export default function WeekView({ params }: { params: Promise<{ id: string }> }
 
   return (
     <Guard allowed={allowed} who="planners, admins and track owners">
-      <PageTitle sub={`${fmtDate(week.date)}${week.working_title ? `. ${week.working_title}` : ""}`} actions={<><WeekBadge status={week.status} /><Badge tone="info">{summary}</Badge><Link href={`/weeks/${id}/glance`} className="inline-flex min-h-11 items-center">Week at a glance</Link>{can.editArc(me) && <Link href={`/weeks/${id}/brief`} className="inline-flex min-h-11 items-center">Brief{week.status === "locked" ? " / unlock" : ""}</Link>}</>}>
+      <PageTitle sub={`${fmtDate(week.date)}${week.working_title ? `. ${week.working_title}` : ""}`} actions={<><WeekBadge status={week.status} />{summary !== "Locked" && <Badge tone="info">{summary}</Badge>}<Link href={`/weeks/${id}/glance`} className="inline-flex min-h-11 items-center">Week at a glance</Link>{can.editArc(me) && <Link href={`/weeks/${id}/brief`} className="inline-flex min-h-11 items-center">Brief{week.status === "locked" ? " / unlock" : ""}</Link>}</>}>
         {week.passage}
       </PageTitle>
       {msg && <div className="mb-4"><Notice tone="red">{msg}</Notice></div>}
