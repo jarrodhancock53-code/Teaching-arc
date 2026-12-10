@@ -77,7 +77,7 @@ export default function Home() {
         <Card title="Upcoming lock deadlines" actions={<span className="text-meta text-slate-700">{lead} weeks ahead</span>}>
           {!next ? <p className="text-slate-700">Nothing is due to lock in the next eight weeks. <Link href="/arc" className="flex min-h-11 items-center font-medium">Open the Arc board</Link></p> : (
             <>
-              <RowLink href={deadlineHref(next.w.id)} className="mb-1 border-l-4 border-brand-700 bg-brand-50 hover:bg-brand-100">
+              <RowLink href={deadlineHref(next.w.id)} className="mb-1 border-y border-brand-700/50 bg-brand-50 hover:bg-brand-100">
                 <span className="block text-lg font-semibold">{next.w.passage} <span className="text-base font-normal text-slate-700">{fmtDateShort(next.w.date)}</span></span>
                 <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">{dueBadge(daysUntil(next.due))}{missingText(next.missing.length)}</span>
               </RowLink>

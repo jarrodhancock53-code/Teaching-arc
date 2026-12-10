@@ -33,7 +33,7 @@ export default function ArcBoard() {
           const lockedCount = bw.filter((w) => w.status === "locked").length;
           return (
             // One grouping cue: the block is a single bordered card and its weeks are hairline-separated rows.
-            <section key={b.id} aria-label={b.name} className="rounded-lg border border-slate-300 bg-white p-4">
+            <section key={b.id} aria-label={b.name} className="border-t border-slate-300 pt-4">
               <h2 className="text-lg font-semibold"><Link href={`/arc/blocks/${b.id}`} className="inline-flex min-h-11 items-center no-underline hover:underline">{b.name}</Link></h2>
               <p className="text-meta text-slate-700">{b.passage_range}. {b.start_date} to {b.end_date}</p>
               {bw.length > 0 && (

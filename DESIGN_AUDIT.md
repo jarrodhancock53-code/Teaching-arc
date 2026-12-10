@@ -236,3 +236,16 @@ Opening Home on a fresh store creates each "Lock deadline" notification twice (4
 - Login uses the shared primitives, an error Notice and a full-width button on a phone.
 - Brief checklist groups live in `components/brief-groups.ts`. A unit test checks that every message in `lib/checks/brief.ts` maps to a group, by driving each branch and by scanning the source for new messages. A message with no group lands under "Something else", so Lock can never be blocked with an empty checklist.
 - Accessibility: contrast 1666 text elements on 15 screens at 390 and 1280, no pair under 4.5:1 (lowest 5.47:1, white on the primary button). Focus ring on all 185 keyboard tab stops (3px teal; the only exception is the Next.js dev badge). Escape now closes the Menu and the bell panel and returns focus to the button. Keyboard-only Menu and approval flows are covered by e2e.
+
+## Pass 5a log (identity: tokens, all screens)
+
+Direction approved from the style tile (`docs/style-tile/`): warm paper, dark ink, one ink-blue accent, Source Serif 4 for page titles, passage names, big ideas and draft text, Source Sans 3 for controls and labels. Both are self-hosted from `@fontsource-variable` packages; no request goes to Google.
+
+- Tokens: the slate scale is now warm neutrals, brand is the ink blue, green, amber and red are the muted status hues. Existing utility class names are unchanged, so every screen picked the palette up at once. New `paper` and `leaf` colours.
+- Fewer boxes: `Card` is a ruled section by default. `object` (a track draft, a track card on the week view) and `panel` (the approval) keep a box. `Disclosure` is a ruled row. The left-stripe notice is gone: blue and green notes are ruled above and below; amber and red notes carry a tint, a 2px rule and a bold title in the status colour. Status badges have a dot and the words; red is bold and ringed.
+- Safety salience: a flag that needs a leader decision is a tinted note right under the line it is about, with its full label ("faithfulness: flag") in 18px bold in the status colour and a "!" mark. Failed or flagged checks in the sidebar are ruled, tinted and bold. "Needs changes" and "fail" badges are bold and ringed. An e2e test checks the label is larger and heavier than body text and a different colour.
+- Header: the church's name in serif replaces the product name. The notification bell with its unread count stays next to Menu on a phone, and "Acting as <name>" stays on the slim second line.
+- Titles and favicon: each route has a static tab title, and each page's heading refines it ("Brief: Acts 2:1-13 · Teaching Arc"). The favicon is the ink-blue square with a paper arc.
+- Track review: the view switch is text tabs; the draft is a leaf in serif; approval is the one raised panel; regenerate, checks, review and history are ruled rows.
+- Contrast: `docs/design-audit/pass5a-contrast.md` lists every text colour pair measured in the production build (2034 text elements, 27 pairs, none under 4.5:1; lowest 5.45:1).
+- Copy: nothing changed. `docs/copy.md` is the export for rewriting.

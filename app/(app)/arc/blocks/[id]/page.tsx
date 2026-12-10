@@ -90,7 +90,7 @@ export default function BlockView({ params }: { params: Promise<{ id: string }> 
             {pending.map((p) => {
               const w = weekFor(p.date);
               return (
-                <li key={p.date} className="rounded-md border border-slate-300 p-3">
+                <li key={p.date} className="rounded-md border border-slate-300 bg-leaf p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong>{fmtDate(p.date)}: {p.passage}</strong>
                     <Button small disabled={!!busy || (!!w && isProtectedWeek(w))} onClick={() => run("one" + p.date, () => acceptProposal(env, id, p, me), () => `Accepted ${p.passage}.`)}>Accept week</Button>
