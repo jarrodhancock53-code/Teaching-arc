@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Card, PageTitle } from "@/components/ui";
-import { DraftBadge, fmtDate } from "@/components/status";
+import { Badge, Card, PageTitle, RowLink } from "@/components/ui";
+import { DraftBadge, fmtDateShort } from "@/components/status";
 import { briefProblems } from "@/lib/checks/brief";
 import { currentDrafts, daysUntil, lockDeadline } from "@/lib/data/helpers";
 import { can } from "@/lib/auth/can";
@@ -42,62 +42,88 @@ export default function Home() {
   }
   const run = (m: string) => [...runs].filter((r) => r.module === m).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
 
+  const moduleName = (m: "responsible_ai" | "planning") => (m === "planning" ? "Planning the Teaching Year" : "Responsible AI in the Church");
+  const dueBadge = (d: number) => <Badge tone={d < 0 ? "red" : d <= 14 ? "amber" : "gray"}>{d < 0 ? `${-d} days overdue` : d === 0 ? "due today" : `due in ${d} days`}</Badge>;
+  const missingText = (n: number) => (n > 0 ? <span className="text-meta text-slate-700">Brief missing: {n} item{n === 1 ? "" : "s"}</span> : null);
+  const deadlineHref = (id: string) => (can.editArc(me) ? `/weeks/${id}/brief` : `/arc`);
+  const [next, ...later] = upcoming;
+
   return (
     <div>
       <PageTitle sub={`${church.name}. Signed in as ${me.name}.`}>Home</PageTitle>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-5">
         <Card title="My approvals">
           {approvals.length === 0 ? <p className="text-slate-700">Nothing waiting for you.</p> : (
-            <ul className="space-y-2">
+            <ul className="-mx-3 divide-y divide-slate-200">
               {approvals.map((d) => {
                 const w = weeks.find((x) => x.id === d.week_id)!;
                 const t = tracks.find((x) => x.id === d.track_id)!;
                 return (
-                  <li key={d.id} className="flex items-center justify-between gap-2">
-                    <Link href={`/weeks/${w.id}/tracks/${t.key}`}>{t.name}: {w.passage}</Link>
-                    <DraftBadge status={d.status} />
+                  <li key={d.id}>
+                    <RowLink href={`/weeks/${w.id}/tracks/${t.key}`} className="flex items-center justify-between gap-3">
+                      <span className="font-medium">{t.name}: {w.passage}</span>
+                      <DraftBadge status={d.status} />
+                    </RowLink>
                   </li>
                 );
               })}
             </ul>
           )}
         </Card>
-        <Card title="Upcoming lock deadlines" actions={<span className="text-slate-700">{lead} weeks ahead</span>}>
-          {upcoming.length === 0 ? <p className="text-slate-700">No deadlines in the next eight weeks.</p> : (
-            <ul className="space-y-2">
-              {upcoming.map(({ w, due, missing }) => {
-                const d = daysUntil(due);
-                return (
-                  <li key={w.id}>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Link href={can.editArc(me) ? `/weeks/${w.id}/brief` : `/arc`}>{w.passage} ({fmtDate(w.date)})</Link>
-                      <Badge tone={d < 0 ? "red" : d <= 14 ? "amber" : "gray"}>{d < 0 ? `${-d} days overdue` : d === 0 ? "due today" : `due in ${d} days`}</Badge>
-                    </div>
-                    {missing.length > 0 && <p className="text-meta text-slate-700">Brief missing: {missing.length} item{missing.length === 1 ? "" : "s"}</p>}
-                  </li>
-                );
-              })}
-            </ul>
+
+        {/* The one standout on this screen: the week that has to lock first. */}
+        <Card title="Upcoming lock deadlines" actions={<span className="text-meta text-slate-700">{lead} weeks ahead</span>}>
+          {!next ? <p className="text-slate-700">No deadlines in the next eight weeks.</p> : (
+            <>
+              <RowLink href={deadlineHref(next.w.id)} className="mb-1 border-l-4 border-brand-700 bg-brand-50 hover:bg-brand-100">
+                <span className="block text-lg font-semibold">{next.w.passage} <span className="text-base font-normal text-slate-700">{fmtDateShort(next.w.date)}</span></span>
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">{dueBadge(daysUntil(next.due))}{missingText(next.missing.length)}</span>
+              </RowLink>
+              {later.length > 0 && (
+                <ul className="-mx-3 divide-y divide-slate-200">
+                  {later.map(({ w, due, missing }) => (
+                    <li key={w.id}>
+                      <RowLink href={deadlineHref(w.id)}>
+                        <span className="block font-medium">{w.passage} <span className="font-normal text-slate-700">{fmtDateShort(w.date)}</span></span>
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">{dueBadge(daysUntil(due))}{missingText(missing.length)}</span>
+                      </RowLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
         </Card>
+
         <Card title="Open flags">
           {flags.length === 0 ? <p className="text-slate-700">No open flags.</p> : (
-            <ul className="space-y-2">
+            <ul className="-mx-3 divide-y divide-slate-200">
               {flags.slice(0, 8).map((f, i) => (
-                <li key={i}><Link href={f.href}>{f.where}</Link>: {f.text}</li>
+                <li key={i}>
+                  <RowLink href={f.href}>
+                    <span className="block text-meta font-medium text-slate-700">{f.where}</span>
+                    <span className="block">{f.text}</span>
+                  </RowLink>
+                </li>
               ))}
-              {flags.length > 8 && <li className="text-slate-700">and {flags.length - 8} more</li>}
+              {flags.length > 8 && <li className="px-3 py-2 text-slate-700">and {flags.length - 8} more</li>}
             </ul>
           )}
         </Card>
+
+        {/* Last, and quiet: leaders open these a few times a year. */}
         <Card title="Module progress">
-          <ul className="space-y-2">
+          <ul className="-mx-3 divide-y divide-slate-200">
             {(["responsible_ai", "planning"] as const).map((m) => {
               const r = run(m);
+              const badge = <Badge tone={r?.status === "adopted" ? "green" : r ? "amber" : "gray"}>{r ? r.status.replace("_", " ") : "not started"}</Badge>;
               return (
-                <li key={m} className="flex items-center justify-between gap-2">
-                  {can.runModules(me) ? <Link href={`/modules/${m}`}>{m === "planning" ? "Planning the Teaching Year" : "Responsible AI in the Church"}</Link> : <span>{m === "planning" ? "Planning the Teaching Year" : "Responsible AI in the Church"}</span>}
-                  <Badge tone={r?.status === "adopted" ? "green" : r ? "amber" : "gray"}>{r ? r.status.replace("_", " ") : "not started"}</Badge>
+                <li key={m}>
+                  {can.runModules(me) ? (
+                    <RowLink href={`/modules/${m}`} quiet className="flex items-center justify-between gap-3"><span>{moduleName(m)}</span>{badge}</RowLink>
+                  ) : (
+                    <div className="flex min-h-11 items-center justify-between gap-3 px-3 py-2.5 text-slate-700"><span>{moduleName(m)}</span>{badge}</div>
+                  )}
                 </li>
               );
             })}

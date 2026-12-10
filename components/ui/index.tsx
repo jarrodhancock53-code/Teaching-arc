@@ -1,5 +1,6 @@
 "use client";
 // Minimal shadcn-style primitives (hand-written; no Radix dependency in M0).
+import Link from "next/link";
 import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -87,7 +88,7 @@ export function PageTitle({ children, sub, actions }: { children: ReactNode; sub
         <h1 className="text-xl font-semibold md:text-2xl">{children}</h1>
         {sub && <p className="mt-1 text-slate-700">{sub}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
@@ -109,5 +110,17 @@ export function Disclosure({ title, summary, defaultOpen, children, className }:
       </summary>
       <div className="px-4 pb-4 md:px-5 md:pb-5">{children}</div>
     </details>
+  );
+}
+
+/**
+ * A list row that is one tap target. The whole row is the link, so there is no small link inside it to miss.
+ * Rows in one list are separated by a hairline (use `divide-y` on the list), not by a box each.
+ */
+export function RowLink({ href, children, className, quiet }: { href: string; children: ReactNode; className?: string; quiet?: boolean }) {
+  return (
+    <Link href={href} className={cx("block min-h-11 rounded-md px-3 py-2.5 no-underline hover:bg-slate-50", quiet ? "text-slate-700" : "text-slate-900", className)}>
+      {children}
+    </Link>
   );
 }

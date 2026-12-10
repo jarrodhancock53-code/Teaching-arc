@@ -207,3 +207,13 @@ No other celebration anywhere.
 ## Found, out of scope, queued as its own task
 
 Opening Home on a fresh store creates each "Lock deadline" notification twice (4 rows instead of 2). It comes from `checkDeadlines` in `lib/notify/notify.ts`, outside this pass's allowed folders, so I did not touch it.
+
+## Pass 2 log (Home, Arc board, Block, Week view)
+
+- Home: the nearest lock deadline is the one standout row; later deadlines take two lines on a phone; Module progress is the quietest card, at the end.
+- Arc board: each block is one card with an "X of Y locked" line and a thin progress bar; the whole row is the tap target; locked weeks are quiet; planned weeks carry no badge.
+- Block: layout only. "Draft this block" is primary only when the block has no weeks, otherwise secondary. Each week row is one tap target. The draft flow, progress text and chunking are untouched.
+- Week view: the four track cards come first. Brief summary is a folded section below (open while the week is unlocked, closed once locked).
+- 390px: undersized tap targets on these four screens went from 10, 16, 12 and 6 to 0 each; no horizontal overflow; no console errors.
+- Images: `docs/design-audit/pass2/`, before and after at 390 and 1280.
+- Gate: typecheck clean, lint 0 errors (15 existing warnings), 133 unit tests, build compiles, 12 e2e (8 existing plus 4 in `tests/e2e/pass2.spec.ts`).

@@ -2,7 +2,7 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Notice, PageTitle } from "@/components/ui";
+import { Badge, Button, Card, Disclosure, Notice, PageTitle } from "@/components/ui";
 import { DraftBadge, WeekBadge, fmtDate } from "@/components/status";
 import { Guard } from "@/components/guard";
 import { can } from "@/lib/auth/can";
@@ -29,27 +29,38 @@ export default function WeekView({ params }: { params: Promise<{ id: string }> }
   const done = live.filter((d) => !isActiveDraft(d)).length;
   const progressing = live.some(isActiveDraft);
 
+  // The brief is what the tracks were built from, so it sits below them and folds away once the week is locked.
+  const briefSummary = (
+    <Disclosure
+      className="mt-5"
+      title="Brief summary"
+      summary={week.big_idea ? `Big idea: ${week.big_idea}` : "Big idea not set"}
+      defaultOpen={week.status !== "locked"}
+    >
+      <dl className="grid gap-x-6 gap-y-2 md:grid-cols-[10rem_1fr]">
+        <dt className="font-medium">Big idea</dt><dd>{week.big_idea || "Not set"}</dd>
+        <dt className="font-medium">Movements</dt>
+        <dd><ol className="ml-5 list-decimal">{week.movements.map((m, i) => <li key={i}>{m.claim} <span className="text-slate-700">({m.ref})</span></li>)}</ol></dd>
+        <dt className="font-medium">Gospel moment</dt><dd>{week.gospel_moment || "Not set"}</dd>
+        <dt className="font-medium">Application</dt><dd>{week.application || "Not set"}</dd>
+        {week.hard_question && (<><dt className="font-medium">Hard question</dt><dd>{week.hard_question}</dd></>)}
+      </dl>
+      {week.status === "locked" && <p className="mt-3 text-meta text-slate-700">Locked at version {week.version} by {memberName(members, week.locked_by)}.</p>}
+    </Disclosure>
+  );
+
   return (
     <Guard allowed={allowed} who="planners, admins and track owners">
-      <PageTitle sub={`${fmtDate(week.date)}${week.working_title ? `. ${week.working_title}` : ""}`} actions={<><WeekBadge status={week.status} /><Badge tone="info">{summary}</Badge><Link href={`/weeks/${id}/glance`}>Week at a glance</Link>{can.editArc(me) && <Link href={`/weeks/${id}/brief`}>Brief{week.status === "locked" ? " / unlock" : ""}</Link>}</>}>
+      <PageTitle sub={`${fmtDate(week.date)}${week.working_title ? `. ${week.working_title}` : ""}`} actions={<><WeekBadge status={week.status} /><Badge tone="info">{summary}</Badge><Link href={`/weeks/${id}/glance`} className="inline-flex min-h-11 items-center">Week at a glance</Link>{can.editArc(me) && <Link href={`/weeks/${id}/brief`} className="inline-flex min-h-11 items-center">Brief{week.status === "locked" ? " / unlock" : ""}</Link>}</>}>
         {week.passage}
       </PageTitle>
       {msg && <div className="mb-4"><Notice tone="red">{msg}</Notice></div>}
 
-      <Card title="Brief summary" className="mb-5">
-        <dl className="grid gap-x-6 gap-y-2 md:grid-cols-[10rem_1fr]">
-          <dt className="font-medium">Big idea</dt><dd>{week.big_idea || "Not set"}</dd>
-          <dt className="font-medium">Movements</dt>
-          <dd><ol className="ml-5 list-decimal">{week.movements.map((m, i) => <li key={i}>{m.claim} <span className="text-slate-700">({m.ref})</span></li>)}</ol></dd>
-          <dt className="font-medium">Gospel moment</dt><dd>{week.gospel_moment || "Not set"}</dd>
-          <dt className="font-medium">Application</dt><dd>{week.application || "Not set"}</dd>
-          {week.hard_question && (<><dt className="font-medium">Hard question</dt><dd>{week.hard_question}</dd></>)}
-        </dl>
-        {week.status === "locked" && <p className="mt-3 text-meta text-slate-700">Locked at version {week.version} by {memberName(members, week.locked_by)}.</p>}
-      </Card>
-
       {week.status !== "locked" ? (
-        <Notice>This week is not locked yet, so there are no drafts. {can.editArc(me) ? <Link href={`/weeks/${id}/brief`}>Open the brief</Link> : null}</Notice>
+        <>
+          <Notice>This week is not locked yet, so there are no drafts. {can.editArc(me) ? <Link href={`/weeks/${id}/brief`}>Open the brief</Link> : null}</Notice>
+          {briefSummary}
+        </>
       ) : (
         <>
           {progressing && <div className="mb-4"><Notice title={`Drafting: ${done} of ${live.length} tracks done`}>Drafts, reviews and the alignment check run in this browser tab. Keep it open.</Notice></div>}
@@ -64,7 +75,7 @@ export default function WeekView({ params }: { params: Promise<{ id: string }> }
                   {d?.review && <p className="mt-2 text-meta">Review: <Badge tone={d.review.overall === "ready" ? "green" : d.review.overall === "needs_changes" ? "red" : "amber"}>{d.review.overall.replace("_", " ")}</Badge></p>}
                   {d?.owner_edits.last_error && <p className="mt-2 text-red-800">{d.owner_edits.last_error}</p>}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {d && d.content && <Link href={`/weeks/${id}/tracks/${t.key}`}>Open draft</Link>}
+                    {d && d.content && <Link href={`/weeks/${id}/tracks/${t.key}`} className="inline-flex min-h-11 items-center font-medium">Open draft</Link>}
                     {d && (d.status === "failed" || interrupted) && can.retryDraft(me, t) && (
                       <Button small variant="secondary" onClick={async () => { const r = await retryDraft(env, d.id, me); if (!r.ok) setMsg(r.error); }}>Retry</Button>
                     )}
@@ -88,6 +99,7 @@ export default function WeekView({ params }: { params: Promise<{ id: string }> }
               </ul>
             )}
           </Card>
+          {briefSummary}
         </>
       )}
     </Guard>
