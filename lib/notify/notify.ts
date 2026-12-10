@@ -26,16 +26,31 @@ export async function audit(
   await store.insert("audit_log", { church_id: churchId, actor_member_id: actor, action, entity, entity_id: entityId, detail });
 }
 
+// One check at a time per store and church. Home runs the check from an effect, and React can run an effect
+// twice (StrictMode in dev, or a re-render that changes its inputs). Two overlapping runs would both read the
+// notifications before either wrote, pass the "already notified" test, and write every row twice.
+const inFlight = new WeakMap<DataStore, Map<string, Promise<number>>>();
+
 /**
  * Deadline check (spec: daily deadline_soon notification). Phase 1 has no cron, so the app runs this
  * when Home opens; phase 2 calls the same function from /api/cron/deadlines.
  * Notifies admins and planners once per week and deadline date, for unlocked weeks whose
  * lock deadline is within `windowDays` (or already passed). Returns how many were created.
+ * A call made while another for the same store and church is still running joins that run and returns its count.
  */
-export async function checkDeadlines(store: DataStore, churchId: string, windowDays = 7, today = todayIso()): Promise<number> {
-  const [church, weeks, members, existing] = await Promise.all([
-    store.get("churches", churchId), store.list("weeks"), store.list("members"), store.list("notifications"),
-  ]);
+export function checkDeadlines(store: DataStore, churchId: string, windowDays = 7, today = todayIso()): Promise<number> {
+  let runs = inFlight.get(store);
+  if (!runs) inFlight.set(store, (runs = new Map()));
+  const key = `${churchId}|${windowDays}|${today}`;
+  const running = runs.get(key);
+  if (running) return running;
+  const run = runDeadlineCheck(store, churchId, windowDays, today).finally(() => runs!.delete(key));
+  runs.set(key, run);
+  return run;
+}
+
+async function runDeadlineCheck(store: DataStore, churchId: string, windowDays: number, today: string): Promise<number> {
+  const [church, weeks, members] = await Promise.all([store.get("churches", churchId), store.list("weeks"), store.list("members")]);
   if (!church) return 0;
   const recipients = members.filter((m) => m.roles.includes("admin") || m.roles.includes("planner")).map((m) => m.id);
   let created = 0;
@@ -46,7 +61,9 @@ export async function checkDeadlines(store: DataStore, churchId: string, windowD
     const gaps = briefProblems(w).length;
     const when = daysUntil(due, today) < 0 ? "was due" : "is due";
     const message = `Lock deadline for ${w.passage} ${when} ${due}.${gaps ? ` The brief still has ${gaps} gap${gaps === 1 ? "" : "s"}.` : " The brief is ready to lock."}`;
-        for (const id of recipients) {
+    // Read just before writing, so a check running in another tab or instance is seen too.
+    const existing = await store.list("notifications");
+    for (const id of recipients) {
       if (existing.some((n) => n.kind === "deadline_soon" && n.member_id === id && n.entity_id === w.id && n.message?.includes(due))) continue;
       await store.insert("notifications", { church_id: churchId, member_id: id, kind: "deadline_soon", entity: "week", entity_id: w.id, read_at: null, message });
       created++;
