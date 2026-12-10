@@ -83,6 +83,7 @@ When the spec was silent I chose the most restrictive behavior.
   - Part boundaries are chosen by the model at a natural literary break (the code offers up to 6 Sundays and the model ends where the text breaks, at least 4 unless fewer remain). A part that returns no weeks after others did means the passage range ran out, which ends the draft as complete with a note.
   - Parts are saved as they finish (`arc_drafts.progress`). If a part fails, the finished parts stay as proposals and "Retry the failed part" continues from there without redoing the finished ones. A first-part failure saves nothing and leaves an earlier proposal alone. Check coverage is held back until the draft is complete.
   - `callModel` limits: `max_tokens` 16000 for `arc_draft` and `coverage_check`, 8192 for the rest. A reply cut off at `max_tokens` is not retried ("The reply was cut off"). `AI_TIME_BUDGET_MS` (default 120000) stops retries that would not fit; the first attempt is never cut short by it (the SDK request timeout is 280 s, under the 300 s limit). Non-JSON server errors now show the HTTP status and any Vercel error code.
+- `checkDeadlines` runs one check at a time per store and church. Home runs it from an effect that React can run twice, and two overlapping runs wrote every deadline notification twice. Overlapping calls now share one run, and each week re-reads the notifications just before writing.
 - TypeScript is pinned to 6.0 because typescript-eslint does not support TS 7. The React-compiler lint rules `set-state-in-effect` and `refs` are warnings, not errors, because the code uses load-on-mount effects deliberately.
 
 ## 2. Open questions for the product owner
@@ -116,7 +117,7 @@ Still open:
 - All AI output (no key). Fixtures come from `evals/acts-1-1-11/benchmarks.md`. The Drive connection is a disabled placeholder and no email is sent; deadline notifications are in-app only.
 
 **Test results**
-- Unit: 131 passed (10 files). RLS tests are excluded as the spec allows.
+- Unit: 133 passed (10 files). RLS tests are excluded as the spec allows.
 - E2E (Playwright, mock mode): 6 passed (6 of 6), including the full 12.4 flow, role gating, and reset/export/import.
 - `pnpm typecheck` clean; `pnpm lint` 0 errors (15 warnings); `pnpm build` passes.
 - `pnpm eval --mock` runs the eval runner end to end. It is a plumbing check, not a quality result.

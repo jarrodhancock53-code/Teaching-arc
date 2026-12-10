@@ -466,6 +466,30 @@ describe("deadline notifications", () => {
     expect(notes[0].message).toContain(due);
     expect(await checkDeadlines(store, church.id, 7, due)).toBe(0);
   });
+  it("two overlapping checks, as React's double effect makes, create each notification once", async () => {
+    const { store, w2 } = await setup();
+    const church = (await store.list("churches"))[0];
+    const due = lockDeadlineFor(w2.date, church.rhythm.lock_lead_weeks);
+    const { checkDeadlines } = await import("@/lib/notify/notify");
+    await Promise.all([checkDeadlines(store, church.id, 7, due), checkDeadlines(store, church.id, 7, due)]);
+    const notes = (await store.list("notifications")).filter((n) => n.kind === "deadline_soon");
+    const keys = notes.map((n) => `${n.member_id}|${n.entity_id}`);
+    expect(notes.length).toBeGreaterThan(0);
+    expect(new Set(keys).size).toBe(keys.length);
+    // a later, separate check still finds nothing new
+    expect(await checkDeadlines(store, church.id, 7, due)).toBe(0);
+  });
+  it("a different church or store is not blocked by a check in flight elsewhere", async () => {
+    const a = await setup();
+    const b = await setup();
+    const ca = (await a.store.list("churches"))[0];
+    const cb = (await b.store.list("churches"))[0];
+    const due = lockDeadlineFor(a.w2.date, ca.rhythm.lock_lead_weeks);
+    const { checkDeadlines } = await import("@/lib/notify/notify");
+    const [x, y] = await Promise.all([checkDeadlines(a.store, ca.id, 7, due), checkDeadlines(b.store, cb.id, 7, due)]);
+    expect(x).toBeGreaterThan(0);
+    expect(y).toBeGreaterThan(0);
+  });
 });
 function lockDeadlineFor(date: string, lead: number) {
   const d = new Date(date + "T12:00:00Z");
