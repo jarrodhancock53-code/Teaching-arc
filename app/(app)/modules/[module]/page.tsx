@@ -21,6 +21,7 @@ export default function Questionnaire({ params }: { params: Promise<{ module: st
   const [def, setDef] = useState<ModuleDef | null>(null);
   const [answers, setAnswers] = useState<Record<string, unknown> | null>(null);
   const { data: run } = useQuery((s) => currentRun({ store: s, ai: env.ai }, module as ModuleName), [module]);
+  const { data: planRun } = useQuery(async (s) => (await s.list("module_runs", { module: "planning" })).find((r) => r.status === "adopted") ?? null);
   const { data: raiRun } = useQuery(async (s) => (await s.list("module_runs", { module: "responsible_ai" })).find((r) => r.status === "adopted") ?? null);
 
   useEffect(() => { loadModule(module).then(setDef).catch(() => setDef(null)); }, [module]);
@@ -61,17 +62,28 @@ export default function Questionnaire({ params }: { params: Promise<{ module: st
   };
 
   const missing = answers ? requiredMissing(def, answers) : [];
+  const requiredTotal = def.questions.filter((q) => q.required).length;
   const parts = def.parts;
   return (
     <Guard allowed={can.runModules(me)} who="the church admin">
       <ModuleHeader module={module} run={run ?? null} sub={module === "planning" ? "Sets the arc, the tracks, who owns them and the rhythm. Paid module in v1; free in this prototype." : "Free. Sets what AI may and may not do at your church."} />
       {!run || run.status === "adopted" ? (
         <Card title={run ? "This module is adopted" : "Start this module"}>
-          {run && <p className="mb-3">Adopted {run.adopted_at && new Date(run.adopted_at).toLocaleDateString()}. You can review the documents, or start a new run. A new run replaces the adopted settings only when you adopt it.</p>}
-          <div className="flex flex-wrap gap-3">
-            <Button onClick={start}>Answer the questions</Button>
-            <Link href={`/modules/${module}/transcript`} className="rounded-md border border-slate-500 bg-white px-4 py-2 no-underline">Use a meeting transcript</Link>
-            {run && <Link href={`/modules/${module}/output`}>View adopted documents</Link>}
+          {run && <p className="mb-3">Adopted {run.adopted_at && new Date(run.adopted_at).toLocaleDateString()}. Your settings are in use. You can read the documents, or start a new run; a new run replaces the adopted settings only when you adopt it.</p>}
+          {run && (
+            <div className="mb-4 rounded-md border-l-4 border-brand-700 bg-brand-50 px-4 py-3">
+              <p className="text-meta font-medium text-slate-700">Next step</p>
+              {module === "responsible_ai" && !planRun ? (
+                <p>Plan the teaching year. <Link href="/modules/planning" className="font-medium">Open Planning the Teaching Year</Link>.</p>
+              ) : (
+                <p>Your plan is in place. <Link href="/arc" className="font-medium">Open the Arc board</Link>.</p>
+              )}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {run ? <Link href={`/modules/${module}/output`} className="inline-flex min-h-11 items-center rounded-md bg-brand-700 px-4 font-medium text-white no-underline hover:bg-brand-800">View adopted documents</Link> : null}
+            <Button variant={run ? "secondary" : "primary"} onClick={start}>Answer the questions</Button>
+            <Link href={`/modules/${module}/transcript`} className="inline-flex min-h-11 items-center rounded-md border border-slate-500 bg-white px-4 no-underline hover:bg-slate-50">Use a meeting transcript</Link>
           </div>
         </Card>
       ) : run.status === "confirmed" || run.status === "generated" ? (
@@ -81,6 +93,15 @@ export default function Questionnaire({ params }: { params: Promise<{ module: st
       ) : !answers ? <p>Loading…</p> : (
         <div className="space-y-5">
           {run.status === "extracted" && <Notice>These answers came from a transcript review that is not confirmed yet. <Link href={`/modules/${module}/transcript`}>Continue the review</Link>.</Notice>}
+          {/* Stays in view while scrolling a long form: how far along, and where to go next. */}
+          <div className="sticky top-0 z-10 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md border border-slate-300 bg-white px-4 py-2 shadow-sm" role="status">
+            <span className="font-medium">{requiredTotal - missing.length} of {requiredTotal} required answered</span>
+            {missing.length > 0 ? (
+              <a href={`#q-${missing[0].id}`} className="inline-flex min-h-11 items-center text-meta">Next: {missing[0].id}</a>
+            ) : (
+              <a href="#submit" className="inline-flex min-h-11 items-center text-meta font-medium text-green-800">All answered. Go to Submit</a>
+            )}
+          </div>
           <Card title="Progress">
             <ul className="grid gap-2 md:grid-cols-3">
               {parts.map((p) => {
@@ -90,7 +111,7 @@ export default function Questionnaire({ params }: { params: Promise<{ module: st
             </ul>
           </Card>
           {parts.map((p) => (
-            <Card key={p.key} title={p.title} className="scroll-mt-4" >
+            <Card key={p.key} title={p.title} className="scroll-mt-16" >
               <div id={`part-${p.key}`} />
               {p.intro && <p className="mb-3 text-slate-700">{p.intro}</p>}
               <div className="space-y-6">
@@ -107,7 +128,7 @@ export default function Questionnaire({ params }: { params: Promise<{ module: st
               </div>
             </Card>
           ))}
-          <Card title="Submit">
+          <Card id="submit" title="Submit" className="scroll-mt-16">
             {missing.length > 0 ? (
               <div className="mb-3"><p className="font-medium">Required and still open:</p><ul className="ml-5 list-disc">{missing.map((q) => <li key={q.id}>{q.id}: {q.text}</li>)}</ul></div>
             ) : <p className="mb-3">All required questions are answered.</p>}

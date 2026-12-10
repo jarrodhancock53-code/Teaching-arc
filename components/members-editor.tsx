@@ -1,13 +1,17 @@
 "use client";
 import { useState } from "react";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Input, Label, Notice } from "@/components/ui";
+import { Badge, Button, Card, Disclosure, Input, Label, Notice } from "@/components/ui";
 import { audit } from "@/lib/notify/notify";
 import type { Member, Role } from "@/lib/data/types";
 
 const ROLES: Role[] = ["admin", "planner", "track_owner", "viewer"];
 
-export function MembersEditor() {
+function Wrap({ fold, count, children }: { fold?: boolean; count: number; children: React.ReactNode }) {
+  return fold ? <Disclosure title="Members and roles" defaultOpen summary={`${count} ${count === 1 ? "person" : "people"}`}>{children}</Disclosure> : <Card title="Members and roles">{children}</Card>;
+}
+
+export function MembersEditor({ fold }: { fold?: boolean } = {}) {
   const { me, store, church } = useApp();
   const { data: members } = useQuery((s) => s.list("members"));
   const [name, setName] = useState("");
@@ -43,25 +47,25 @@ export function MembersEditor() {
   };
 
   return (
-    <Card title="Members and roles">
+    <Wrap fold={fold} count={members.length}>
       <p className="mb-3 text-slate-700">In this prototype an invite adds the person to the member switcher; no email is sent. Members are never deleted here.</p>
       {err && <div className="mb-3"><Notice tone="red">{err}</Notice></div>}
       <div className="overflow-x-auto">
-        <table className="w-full text-left">
+        <table className="w-full min-w-[40rem] text-left">
           <thead><tr className="border-b border-slate-300"><th className="py-2 pr-3">Name</th><th className="pr-3">Email</th><th className="pr-3">Roles</th><th>Lock authority</th></tr></thead>
           <tbody>
             {members.map((m) => (
               <tr key={m.id} className="border-b border-slate-200 align-top">
                 <td className="py-2 pr-3">{m.name} {!m.joined_at && <Badge tone="amber">invited</Badge>}</td>
                 <td className="pr-3">{m.email}</td>
-                <td className="pr-3">
-                  <div className="flex flex-wrap gap-3">
+                <td className="min-w-[19rem] pr-3">
+                  <div className="flex flex-wrap gap-x-4">
                     {ROLES.map((r) => (
-                      <label key={r} className="flex items-center gap-1"><input type="checkbox" className="h-5 w-5" aria-label={`${m.name} ${r.replace("_", " ")}`} checked={m.roles.includes(r)} onChange={() => toggle(m, r)} />{r.replace("_", " ")}</label>
+                      <label key={r} className="flex min-h-11 items-center gap-1"><input type="checkbox" className="h-5 w-5" aria-label={`${m.name} ${r.replace("_", " ")}`} checked={m.roles.includes(r)} onChange={() => toggle(m, r)} />{r.replace("_", " ")}</label>
                     ))}
                   </div>
                 </td>
-                <td><input type="checkbox" className="h-5 w-5" aria-label={`${m.name} lock authority`} checked={m.lock_authority} onChange={(e) => setLock(m, e.target.checked)} /></td>
+                <td><label className="flex min-h-11 min-w-11 items-center"><input type="checkbox" className="h-5 w-5" aria-label={`${m.name} lock authority`} checked={m.lock_authority} onChange={(e) => setLock(m, e.target.checked)} /></label></td>
               </tr>
             ))}
           </tbody>
@@ -75,11 +79,11 @@ export function MembersEditor() {
         </div>
         <div className="mt-3 flex flex-wrap gap-4">
           {ROLES.map((r) => (
-            <label key={r} className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5" aria-label={`Invite as ${r.replace("_", " ")}`} checked={roles.includes(r)} onChange={() => setRoles((cur) => (cur.includes(r) ? cur.filter((x) => x !== r) : [...cur, r]))} />{r.replace("_", " ")}</label>
+            <label key={r} className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" aria-label={`Invite as ${r.replace("_", " ")}`} checked={roles.includes(r)} onChange={() => setRoles((cur) => (cur.includes(r) ? cur.filter((x) => x !== r) : [...cur, r]))} />{r.replace("_", " ")}</label>
           ))}
         </div>
         <Button className="mt-3" onClick={invite}>Send invite</Button>
       </div>
-    </Card>
+    </Wrap>
   );
 }

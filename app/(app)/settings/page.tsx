@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Input, Label, Notice, PageTitle, Select, Textarea } from "@/components/ui";
+import { Badge, Button, Disclosure, Input, Label, Notice, PageTitle, Select, Textarea } from "@/components/ui";
 import { Guard } from "@/components/guard";
 import { MembersEditor } from "@/components/members-editor";
 import { can } from "@/lib/auth/can";
@@ -49,7 +49,7 @@ export default function Settings() {
       <PageTitle sub="Profile, tracks, AI settings, members and store controls.">Settings</PageTitle>
       {msg && <div className="mb-4"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
       <div className="space-y-5">
-        <Card title="Church profile">
+        <Disclosure title="Church profile" summary={[church.profile.tradition, church.profile.translation].filter(Boolean).join(" \u00b7 ") || "Not set"}>
           <div className="grid gap-3 md:grid-cols-2">
             <div><Label htmlFor="p-tr">Tradition</Label><Input id="p-tr" value={church.profile.tradition} onChange={(e) => set("tradition", e.target.value)} /></div>
             <div><Label htmlFor="p-tl">Translation</Label><Input id="p-tl" value={church.profile.translation} onChange={(e) => set("translation", e.target.value)} /></div>
@@ -59,16 +59,16 @@ export default function Settings() {
             <div><Label htmlFor="p-c">Small group cadence</Label><Input id="p-c" value={church.groups_cadence} onChange={(e) => store.update("churches", church.id, { groups_cadence: e.target.value })} /></div>
             <div><Label htmlFor="p-l">Weeks before Sunday a brief must lock</Label><Input id="p-l" type="number" min={1} max={12} value={church.rhythm.lock_lead_weeks} onChange={(e) => store.update("churches", church.id, { rhythm: { ...church.rhythm, lock_lead_weeks: Number(e.target.value) } })} /></div>
           </div>
-        </Card>
+        </Disclosure>
 
-        <Card title="Tracks and owners">
+        <Disclosure title="Tracks and owners" defaultOpen summary={`${tracks.filter((t) => t.enabled).length} of ${tracks.length} tracks on`}>
           <div className="space-y-4">
             {tracks.map((t) => (
               <div key={t.id} className="rounded-md border border-slate-300 p-3">
                 <div className="mb-2 flex items-center gap-3">
                   <strong>{t.name}</strong>
                   {!t.generates && <Badge>coming soon</Badge>}
-                  <label className="ml-auto flex items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={t.enabled} onChange={(e) => setTrack(t, { enabled: e.target.checked })} />Enabled</label>
+                  <label className="ml-auto flex min-h-11 items-center gap-2"><input type="checkbox" className="h-5 w-5" checked={t.enabled} onChange={(e) => setTrack(t, { enabled: e.target.checked })} />Enabled</label>
                 </div>
                 <div className="grid gap-3 md:grid-cols-3">
                   <div><Label htmlFor={`o-${t.key}`}>Owner</Label><Select id={`o-${t.key}`} value={t.owner_member_id ?? ""} onChange={(e) => setTrack(t, { owner_member_id: e.target.value || null })}>{opts}</Select></div>
@@ -84,9 +84,9 @@ export default function Settings() {
               </div>
             ))}
           </div>
-        </Card>
+        </Disclosure>
 
-        <Card title="AI settings">
+        <Disclosure title="AI settings" summary={{ disabled: "Sermon preparation: not at all", research_only: "Sermon preparation: research only", outline: "Sermon preparation: research and outline" }[church.ai_settings.sermon_mode]}>
           <div className="grid gap-3 md:grid-cols-2">
             <div>
               <Label htmlFor="ai-sm" hint="Sunday track only">Sermon preparation</Label>
@@ -117,16 +117,16 @@ export default function Settings() {
             </div>
             <div className="md:col-span-2"><p className="text-slate-700">Always done by people: {church.ai_settings.human_only.join(", ") || "not set"}. These change through the Responsible AI module.</p></div>
           </div>
-        </Card>
+        </Disclosure>
 
-        <Card title="Google Drive connection">
+        <Disclosure title="Google Drive connection" summary="Not available yet">
           <p>Not available in the prototype. In phase 2 an admin connects Google here (drive.file scope). For now, approved drafts export as a rendered preview and a markdown download.</p>
           <Button className="mt-3" variant="secondary" disabled>Connect Google Drive</Button>
-        </Card>
+        </Disclosure>
 
-        <MembersEditor />
+        <MembersEditor fold />
 
-        <Card title="Store controls (prototype only)">
+        <Disclosure title="Store controls (prototype only)" summary="Export, import and reset. Reset replaces everything in this browser.">
           <p className="mb-3 text-slate-700">All data lives in this browser. Export and import move it between your laptop and the hosted link.</p>
           <div className="flex flex-wrap gap-3">
             <Button variant="danger" onClick={async () => { if (confirm("Reset to the sample church? This replaces everything in this browser.")) { await store.resetToSeed(); setMsg({ tone: "green", text: "Reset to the sample church." }); } }}>Reset sample church</Button>
@@ -134,7 +134,7 @@ export default function Settings() {
             <Button variant="secondary" onClick={() => fileRef.current?.click()}>Import data</Button>
             <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Import file" onChange={(e) => { const f = e.target.files?.[0]; if (f) void doImport(f); e.target.value = ""; }} />
           </div>
-        </Card>
+        </Disclosure>
       </div>
     </Guard>
   );

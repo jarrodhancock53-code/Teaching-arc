@@ -119,7 +119,7 @@ export default function BlockView({ params }: { params: Promise<{ id: string }> 
         <ul className="-mx-3 divide-y divide-slate-200">
           {weeks.map((w) => (
             <li key={w.id}>
-              <RowLink href={w.status === "locked" ? `/weeks/${w.id}` : `/weeks/${w.id}/brief`}>
+              <RowLink labelled href={w.status === "locked" ? `/weeks/${w.id}` : `/weeks/${w.id}/brief`}>
                 <span className="flex flex-wrap items-center justify-between gap-2">
                   <strong>{fmtDate(w.date)}: {w.passage}</strong>
                   <span className="flex items-center gap-3">

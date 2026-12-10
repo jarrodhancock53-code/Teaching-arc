@@ -2,7 +2,7 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Notice, Textarea } from "@/components/ui";
+import { Button, Card, Notice, Textarea } from "@/components/ui";
 import { Guard } from "@/components/guard";
 import { ModuleHeader } from "@/components/module-header";
 import { can } from "@/lib/auth/can";
@@ -65,6 +65,15 @@ export default function ModuleOutput({ params }: { params: Promise<{ module: str
       {run && run.status === "confirmed" && <Card title="Ready to write"><p className="mb-3">Your answers are confirmed. The generator uses only these answers; anything left open becomes a missing section, not a guess.</p><Button disabled={!!busy} onClick={generate}>Write the documents</Button></Card>}
       {run && out && (run.status === "generated" || run.status === "adopted") && (
         <div className="space-y-5">
+          {run.status === "adopted" && (
+            <section aria-label="Adopted" className="rounded-lg border border-green-700 bg-green-50 p-4 md:p-5">
+              <h2 className="text-lg font-semibold text-green-900">Adopted {run.adopted_at && new Date(run.adopted_at).toLocaleDateString()}</h2>
+              <p className="mt-1 text-slate-900">These settings are in use. The documents below are your record of what was agreed.</p>
+              <p className="mt-2">
+                {module === "responsible_ai" ? <>Next: <Link href="/modules/planning" className="font-medium">plan the teaching year</Link>.</> : <>Next: <Link href="/arc" className="font-medium">open the Arc board</Link>.</>}
+              </p>
+            </section>
+          )}
           {out.missing_sections.length > 0 && (
             <Notice tone="amber" title="Some sections were left out because their answers are open.">
               <ul className="ml-5 list-disc">{out.missing_sections.map((m, i) => <li key={i}>{m.section}: needs {m.needs.map((n, k) => <span key={n}>{k > 0 && ", "}<Link href={`/modules/${module}`}>{n}</Link></span>)}</li>)}</ul>
@@ -86,7 +95,6 @@ export default function ModuleOutput({ params }: { params: Promise<{ module: str
               <Button onClick={adopt}>Adopt these settings</Button>
             </Card>
           )}
-          {run.status === "adopted" && <Badge tone="green">Adopted {run.adopted_at && new Date(run.adopted_at).toLocaleDateString()}</Badge>}
         </div>
       )}
     </Guard>

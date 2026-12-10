@@ -37,6 +37,14 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
   const locked = week.status === "locked";
   const editable = can.editArc(me) && !locked;
   const problems = briefProblems(form);
+  // The same standard the lock enforces, grouped by what the planner fills in.
+  const items = [
+    { label: "Passage", test: /^Passage/ },
+    { label: "Big idea", test: /^Big idea/ },
+    { label: "Movements", test: /^(Add 2|Movement)/ },
+    { label: "Gospel moment", test: /^Gospel/ },
+    { label: "Application", test: /^Application/ },
+  ].map((g) => ({ label: g.label, problems: problems.filter((p) => g.test.test(p)) }));
 
   const save = async (patch: Partial<Form>) => {
     const next = { ...form, ...patch };
@@ -136,12 +144,25 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
           <Card title="Lock gate">
             {locked ? (
               <p>Locked at version {week.version}.</p>
-            ) : problems.length === 0 ? (
-              <p className="mb-3"><Badge tone="green">Meets the brief standard</Badge></p>
             ) : (
               <div className="mb-3">
-                <p className="font-medium">Still missing:</p>
-                <ul className="ml-5 list-disc">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+                {problems.length === 0 ? (
+                  <p className="mb-2"><Badge tone="green">Meets the brief standard</Badge></p>
+                ) : (
+                  <p className="mb-2 font-medium">{items.filter((i) => i.problems.length > 0).length} of {items.length} still need attention</p>
+                )}
+                <ul className="space-y-1.5" aria-label="Ready to lock checklist">
+                  {items.map((i) => (
+                    <li key={i.label} className="flex gap-2">
+                      <span aria-hidden="true" className={i.problems.length === 0 ? "font-bold text-green-800" : "font-bold text-slate-600"}>{i.problems.length === 0 ? "\u2713" : "\u25CB"}</span>
+                      <span>
+                        <span className={i.problems.length === 0 ? "text-slate-700" : "font-medium"}>{i.label}</span>
+                        <span className="sr-only">{i.problems.length === 0 ? ": done" : ": needs attention"}</span>
+                        {i.problems.map((p) => <span key={p} className="block text-meta text-slate-700">{p}</span>)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
             {!locked && (

@@ -217,3 +217,12 @@ Opening Home on a fresh store creates each "Lock deadline" notification twice (4
 - 390px: undersized tap targets on these four screens went from 10, 16, 12 and 6 to 0 each; no horizontal overflow; no console errors.
 - Images: `docs/design-audit/pass2/`, before and after at 390 and 1280.
 - Gate: typecheck clean, lint 0 errors (15 existing warnings), 133 unit tests, build compiles, 12 e2e (8 existing plus 4 in `tests/e2e/pass2.spec.ts`).
+
+## Pass 3 log (row cue, Modules, Brief, Settings and Setup)
+
+- Row cue: every `RowLink` without a visible action label now ends in one teal chevron (Home, Arc, and the Block rows that do not carry an "Edit brief" or "Open" label keep that label instead of a chevron).
+- Modules: a sticky "N of M required answered" line with a link to the next open question; the adopted state leads with a "Next step" and makes "View adopted documents" the primary action; the output page shows a calm "Adopted" note with the next step.
+- Brief: the Lock gate is a five-item "ready to lock" checklist (passage, big idea, movements, gospel moment, application), each with its own reason when open. Same rules as before, since it reads `briefProblems`.
+- Settings: sections fold. Tracks and owners and Members stay open; Church profile, AI settings and Google Drive are closed with a one-line summary; Store controls (Reset) is last and closed. Setup keeps its two cards open.
+- Checkbox rows are 44px tall. The members table scrolls sideways inside its card on a phone instead of crushing its columns.
+- Images: `docs/design-audit/pass3/`. Gate: typecheck clean, lint 0 errors (15 existing warnings), 133 unit tests, build compiles, 17 e2e (12 existing, 5 new in `tests/e2e/pass3.spec.ts`; two existing tests now open a folded section first).

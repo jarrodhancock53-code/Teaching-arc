@@ -25,9 +25,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
   },
 );
 
-export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children?: ReactNode; className?: string }) {
+export function Card({ title, actions, children, className, id }: { title?: ReactNode; actions?: ReactNode; children?: ReactNode; className?: string; id?: string }) {
   return (
-    <section className={cx("rounded-lg border border-slate-300 bg-white p-4 md:p-5", className)}>
+    <section id={id} className={cx("rounded-lg border border-slate-300 bg-white p-4 md:p-5", className)}>
       {(title || actions) && (
         <div className="mb-3 flex items-start justify-between gap-3">
           {title && <h2 className="text-lg font-semibold">{title}</h2>}
@@ -117,10 +117,14 @@ export function Disclosure({ title, summary, defaultOpen, children, className }:
  * A list row that is one tap target. The whole row is the link, so there is no small link inside it to miss.
  * Rows in one list are separated by a hairline (use `divide-y` on the list), not by a box each.
  */
-export function RowLink({ href, children, className, quiet }: { href: string; children: ReactNode; className?: string; quiet?: boolean }) {
+export function RowLink({ href, children, className, quiet, labelled }: { href: string; children: ReactNode; className?: string; quiet?: boolean; labelled?: boolean }) {
   return (
-    <Link href={href} className={cx("block min-h-11 rounded-md px-3 py-2.5 no-underline hover:bg-slate-50", quiet ? "text-slate-700" : "text-slate-900", className)}>
-      {children}
+    <Link href={href} className={cx("flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 no-underline hover:bg-slate-50", quiet ? "text-slate-700" : "text-slate-900", className)}>
+      <span className="block min-w-0 flex-1">{children}</span>
+      {/* One cue for every row that has no visible action label of its own. */}
+      {!labelled && (
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5 shrink-0 text-brand-700" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m7 4 6 6-6 6" /></svg>
+      )}
     </Link>
   );
 }
