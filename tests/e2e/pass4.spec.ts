@@ -96,3 +96,16 @@ test.describe("keyboard only, on a phone", () => {
     await expect(page.getByText("Approved.", { exact: true })).toBeVisible();
   });
 });
+
+test("the week header says Locked once while drafts are being written", async ({ page }) => {
+  const d = await doc(page);
+  const week = d.tables.weeks.find((w: { status: string }) => w.status === "locked");
+  await page.evaluate((wid) => {
+    const x = JSON.parse(localStorage.getItem("teaching-arc:v1")!);
+    for (const dr of x.tables.drafts) if (dr.week_id === wid) dr.status = "generating";
+    localStorage.setItem("teaching-arc:v1", JSON.stringify(x));
+  }, week.id);
+  await page.goto(`/weeks/${week.id}`);
+  await expect(page.getByRole("heading", { name: week.passage })).toBeVisible();
+  await expect(page.getByText("Locked", { exact: true })).toHaveCount(1);
+});
