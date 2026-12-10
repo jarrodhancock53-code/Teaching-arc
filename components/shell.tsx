@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useApp, useQuery } from "@/lib/data/provider";
 import { can } from "@/lib/auth/can";
 import { Badge, cx } from "@/components/ui";
@@ -16,6 +16,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [bell, setBell] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const bellBtn = useRef<HTMLButtonElement>(null);
   const { data: notes } = useQuery(async (s) => (me ? (await s.list("notifications", { member_id: me.id })).sort((a, b) => b.created_at.localeCompare(a.created_at)) : []), [me?.id]);
   const unread = (notes ?? []).filter((n) => !n.read_at).length;
 
@@ -33,12 +35,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-slate-300 bg-white">
+      <header
+        className="border-b border-slate-300 bg-white"
+        onKeyDown={(e) => {
+          // Escape closes whichever panel is open and hands focus back to the button that opened it.
+          if (e.key !== "Escape") return;
+          if (open) { setOpen(false); menuBtn.current?.focus(); }
+          else if (bell) { setBell(false); bellBtn.current?.focus(); }
+        }}
+      >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-1 md:gap-x-4 md:px-6 md:py-3">
           <Link href="/" className="order-1 inline-flex min-h-11 items-center text-lg font-semibold text-slate-900 no-underline md:text-xl">Teaching Arc</Link>
 
           <div className="relative order-3 ml-auto">
             <button
+              ref={bellBtn}
               type="button"
               aria-label="Notifications"
               aria-expanded={bell}
@@ -66,6 +77,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
 
           <button
+            ref={menuBtn}
             type="button"
             aria-expanded={open}
             aria-controls="site-menu"

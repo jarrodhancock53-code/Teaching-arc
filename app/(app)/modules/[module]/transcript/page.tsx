@@ -3,7 +3,7 @@ import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Notice, Textarea } from "@/components/ui";
+import { Badge, Button, Card, Loading, Notice, Textarea } from "@/components/ui";
 import { Guard } from "@/components/guard";
 import { ModuleHeader } from "@/components/module-header";
 import { QuestionInput } from "@/components/question-input";
@@ -77,9 +77,9 @@ export default function TranscriptReview({ params }: { params: Promise<{ module:
     });
   }, [merged, def, members]);
 
-  if (!me || !church) return <p>Loading…</p>;
+  if (!me || !church) return <Loading />;
   if (module !== "planning" && module !== "responsible_ai") return <p>Unknown module.</p>;
-  if (!def) return <p>Loading…</p>;
+  if (!def) return <Loading />;
 
   async function pickFile(f: File) {
     setErr("");

@@ -1,24 +1,28 @@
 "use client";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Disclosure, Notice, PageTitle } from "@/components/ui";
+import { Badge, Button, Card, Disclosure, Loading, Notice, PageTitle } from "@/components/ui";
 import { DraftBadge, WeekBadge, fmtDate } from "@/components/status";
 import { Guard } from "@/components/guard";
 import { can } from "@/lib/auth/can";
 import { activeRuns, retryDraft } from "@/lib/pipeline/pipeline";
 import { currentDrafts, memberName } from "@/lib/data/helpers";
+import { AllApproved, allTracksApproved, countWord } from "@/components/success";
 import { weekSummary, isActiveDraft } from "@/lib/pipeline/transitions";
 
 export default function WeekView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { me, env, tracks, members } = useApp();
   const [msg, setMsg] = useState("");
+  // Set by the Brief screen when this week was just locked. Read once, so a reload shows the plain page.
+  const [justLocked] = useState(() => typeof window !== "undefined" && sessionStorage.getItem("teaching-arc:just-locked") === id);
+  useEffect(() => { sessionStorage.removeItem("teaching-arc:just-locked"); }, []);
   const { data } = useQuery(async (s) => {
     const [week, drafts, aligns] = await Promise.all([s.get("weeks", id), s.list("drafts", { week_id: id }), s.list("week_alignments", { week_id: id })]);
     return { week, drafts, aligns };
   }, [id]);
-  if (!data || !me) return <p>Loading…</p>;
+  if (!data || !me) return <Loading />;
   const { week, drafts, aligns } = data;
   if (!week) return <p>Week not found.</p>;
   const allowed = can.viewWeekDetail(me, tracks);
@@ -63,7 +67,18 @@ export default function WeekView({ params }: { params: Promise<{ id: string }> }
         </>
       ) : (
         <>
-          {progressing && <div className="mb-4"><Notice title={`Drafting: ${done} of ${live.length} tracks done`}>Drafts, reviews and the alignment check run in this browser tab. Keep it open.</Notice></div>}
+          {/* Success state 1: right after Lock. Same progress text as before, with the one next step. */}
+          {justLocked && (
+            <div className="mb-4">
+              <Notice tone="green" title={progressing ? `${countWord(generating.length)} drafts are being prepared` : `${countWord(generating.length)} drafts are ready for review`}>
+                {progressing && <p>Drafting: {done} of {live.length} tracks done. Drafts, reviews and the alignment check run in this browser tab. Keep it open.</p>}
+                <p className={progressing ? "mt-1" : undefined}>Next: each owner reviews and approves their own draft. They are told when it is ready.</p>
+              </Notice>
+            </div>
+          )}
+          {progressing && !justLocked && <div className="mb-4"><Notice title={`Drafting: ${done} of ${live.length} tracks done`}>Drafts, reviews and the alignment check run in this browser tab. Keep it open.</Notice></div>}
+          {/* Success state 2: the last approval. */}
+          {allTracksApproved(live, generating.length) && <AllApproved count={generating.length} />}
           <div className="grid gap-4 md:grid-cols-2">
             {generating.map((t) => {
               const d = live.find((x) => x.track_id === t.id);

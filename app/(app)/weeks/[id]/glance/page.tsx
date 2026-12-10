@@ -2,8 +2,9 @@
 import { use } from "react";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Card, Notice, PageTitle } from "@/components/ui";
+import { Badge, Card, Loading, Notice, PageTitle } from "@/components/ui";
 import { DraftBadge, fmtDate } from "@/components/status";
+import { AllApproved, allTracksApproved } from "@/components/success";
 import { currentDrafts, memberName } from "@/lib/data/helpers";
 
 export default function Glance({ params }: { params: Promise<{ id: string }> }) {
@@ -13,12 +14,13 @@ export default function Glance({ params }: { params: Promise<{ id: string }> }) 
     const [week, drafts, aligns] = await Promise.all([s.get("weeks", id), s.list("drafts", { week_id: id }), s.list("week_alignments", { week_id: id })]);
     return { week, drafts, aligns };
   }, [id]);
-  if (!data || !me) return <p>Loading…</p>;
+  if (!data || !me) return <Loading />;
   const { week, drafts, aligns } = data;
   if (!week) return <p>Week not found.</p>;
   const align = aligns.find((a) => a.week_version === week.version);
   const live = currentDrafts(drafts, week);
   const g = align?.glance;
+  const expected = tracks.filter((t) => t.enabled && t.generates).length;
 
   return (
     <div>
@@ -27,6 +29,7 @@ export default function Glance({ params }: { params: Promise<{ id: string }> }) 
       {week.status === "locked" && !g && <Notice>The alignment check has not finished yet. Check back after the drafts are reviewed.</Notice>}
       {g && (
         <div className="space-y-5">
+          {allTracksApproved(live, expected) && <AllApproved count={expected} />}
           <Card title="Brief">
             <p><strong>Passage:</strong> {g.passage}</p>
             <p><strong>Big idea:</strong> {g.big_idea}</p>

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Card, PageTitle, RowLink } from "@/components/ui";
+import { Badge, Card, Loading, PageTitle, RowLink } from "@/components/ui";
 import { fmtDate, fmtDateShort } from "@/components/status";
 import { ReadOnlyNote } from "@/components/guard";
 import { can } from "@/lib/auth/can";
@@ -13,7 +13,7 @@ export default function ArcBoard() {
     const [arcs, blocks, weeks, drafts] = await Promise.all([s.list("arcs"), s.list("blocks"), s.list("weeks"), s.list("drafts")]);
     return { arc: arcs[0], blocks: blocks.sort((a, b) => a.sort - b.sort), weeks, drafts };
   });
-  if (!data || !me) return <p>Loading…</p>;
+  if (!data || !me) return <Loading />;
   const { arc, blocks, weeks, drafts } = data;
   const planner = can.editArc(me);
   if (!arc) return <p>No arc yet. An admin can create one by adopting the Planning module.</p>;
@@ -68,7 +68,11 @@ export default function ArcBoard() {
                   ),
                 )}
               </ul>
-              {bw.length === 0 && <p className="mt-2 text-slate-700">No weeks yet ({empty} Sundays in this block).</p>}
+              {bw.length === 0 && (
+                <p className="mt-2 text-slate-700">
+                  No weeks yet ({empty} Sundays in this block). {planner ? <Link href={`/arc/blocks/${b.id}`} className="flex min-h-11 items-center font-medium">Draft this block</Link> : null}
+                </p>
+              )}
             </section>
           );
         })}

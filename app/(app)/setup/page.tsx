@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useApp } from "@/lib/data/provider";
-import { Button, Card, Input, Label, Notice, PageTitle } from "@/components/ui";
+import { Button, Card, Input, Label, Loading, Notice, PageTitle } from "@/components/ui";
 import { Guard } from "@/components/guard";
 import { MembersEditor } from "@/components/members-editor";
 import { can } from "@/lib/auth/can";
@@ -12,7 +12,7 @@ export default function Setup() {
   const [name, setName] = useState("");
   const [saved, setSaved] = useState(false);
   useEffect(() => { if (church && !name) setName(church.name); }, [church, name]);
-  if (!me || !church) return <p>Loading…</p>;
+  if (!me || !church) return <Loading />;
   return (
     <Guard allowed={can.setup(me)} who="the church admin (the first user)">
       <PageTitle sub="Name the church, invite people and give them roles.">Church setup</PageTitle>

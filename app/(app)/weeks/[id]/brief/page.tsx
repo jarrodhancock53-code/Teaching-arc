@@ -3,11 +3,12 @@ import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Input, Label, Notice, PageTitle, Textarea } from "@/components/ui";
+import { Badge, Button, Card, Input, Label, Loading, Notice, PageTitle, Textarea } from "@/components/ui";
 import { WeekBadge, fmtDate } from "@/components/status";
 import { Guard } from "@/components/guard";
 import { can } from "@/lib/auth/can";
 import { briefProblems, wordCount } from "@/lib/checks/brief";
+import { groupBriefProblems } from "@/components/brief-groups";
 import { weekBriefStatus } from "@/lib/pipeline/transitions";
 import { lockWeek, unlockWeek } from "@/lib/pipeline/pipeline";
 import { lockDeadline } from "@/lib/data/helpers";
@@ -33,18 +34,12 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
     }
   }, [week, form]);
 
-  if (!week || !form || !me || !church) return <p>Loading…</p>;
+  if (!week || !form || !me || !church) return <Loading />;
   const locked = week.status === "locked";
   const editable = can.editArc(me) && !locked;
   const problems = briefProblems(form);
   // The same standard the lock enforces, grouped by what the planner fills in.
-  const items = [
-    { label: "Passage", test: /^Passage/ },
-    { label: "Big idea", test: /^Big idea/ },
-    { label: "Movements", test: /^(Add 2|Movement)/ },
-    { label: "Gospel moment", test: /^Gospel/ },
-    { label: "Application", test: /^Application/ },
-  ].map((g) => ({ label: g.label, problems: problems.filter((p) => g.test.test(p)) }));
+  const items = groupBriefProblems(problems);
 
   const save = async (patch: Partial<Form>) => {
     const next = { ...form, ...patch };
@@ -61,6 +56,7 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
     const r = await lockWeek(env, id, me!);
     setBusy(false);
     if (!r.ok) return setMsg({ tone: "red", text: r.error, list: r.missing });
+    sessionStorage.setItem("teaching-arc:just-locked", id);
     router.push(`/weeks/${id}`);
   }
   async function doUnlock() {

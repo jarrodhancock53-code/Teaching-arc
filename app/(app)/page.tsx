@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Card, PageTitle, RowLink } from "@/components/ui";
+import { Badge, Card, Loading, PageTitle, RowLink } from "@/components/ui";
 import { DraftBadge, fmtDateShort } from "@/components/status";
 import { briefProblems } from "@/lib/checks/brief";
 import { currentDrafts, daysUntil, lockDeadline } from "@/lib/data/helpers";
@@ -19,7 +19,7 @@ export default function Home() {
     const [weeks, drafts, aligns, runs] = await Promise.all([s.list("weeks"), s.list("drafts"), s.list("week_alignments"), s.list("module_runs")]);
     return { weeks, drafts, aligns, runs };
   });
-  if (!data || !me || !church) return <p>Loading…</p>;
+  if (!data || !me || !church) return <Loading />;
   const { weeks, drafts, aligns, runs } = data;
   const lead = church.rhythm.lock_lead_weeks;
   const mine = tracks.filter((t) => t.owner_member_id === me.id || t.backup_member_id === me.id);
@@ -75,7 +75,7 @@ export default function Home() {
 
         {/* The one standout on this screen: the week that has to lock first. */}
         <Card title="Upcoming lock deadlines" actions={<span className="text-meta text-slate-700">{lead} weeks ahead</span>}>
-          {!next ? <p className="text-slate-700">No deadlines in the next eight weeks.</p> : (
+          {!next ? <p className="text-slate-700">Nothing is due to lock in the next eight weeks. <Link href="/arc" className="flex min-h-11 items-center font-medium">Open the Arc board</Link></p> : (
             <>
               <RowLink href={deadlineHref(next.w.id)} className="mb-1 border-l-4 border-brand-700 bg-brand-50 hover:bg-brand-100">
                 <span className="block text-lg font-semibold">{next.w.passage} <span className="text-base font-normal text-slate-700">{fmtDateShort(next.w.date)}</span></span>
