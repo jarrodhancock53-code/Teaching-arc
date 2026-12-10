@@ -2,7 +2,7 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Notice, PageTitle } from "@/components/ui";
+import { Badge, Button, Card, Notice, PageTitle, RowLink } from "@/components/ui";
 import { WeekBadge, fmtDate } from "@/components/status";
 import { Guard } from "@/components/guard";
 import { can } from "@/lib/auth/can";
@@ -48,7 +48,7 @@ export default function BlockView({ params }: { params: Promise<{ id: string }> 
         sub={`${block.passage_range}. ${block.start_date} to ${block.end_date}${block.theme ? `. ${block.theme}` : ""}`}
         actions={can.runArcAI(me) ? (
           <>
-            <Button disabled={!!busy} onClick={() => draft(false)}>{busy === "draft" ? "Drafting…" : "Draft this block"}</Button>
+            <Button variant={weeks.length === 0 ? "primary" : "secondary"} disabled={!!busy} onClick={() => draft(false)}>{busy === "draft" ? "Drafting…" : "Draft this block"}</Button>
             <Button variant="secondary" disabled={!!busy || unfinished} title={unfinished ? "Finish the draft first" : undefined} onClick={() => run("cov", () => runCoverage(env, "block", id, me), () => "Coverage updated.")}>{busy === "cov" ? "Checking…" : "Check coverage"}</Button>
           </>
         ) : undefined}
@@ -116,21 +116,23 @@ export default function BlockView({ params }: { params: Promise<{ id: string }> 
 
       <Card title="Weeks in this block">
         {weeks.length === 0 && <p className="text-slate-700">No weeks yet. A planner can draft this block.</p>}
-        <ul className="divide-y divide-slate-200">
+        <ul className="-mx-3 divide-y divide-slate-200">
           {weeks.map((w) => (
-            <li key={w.id} className="py-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong>{fmtDate(w.date)}: {w.passage}</strong>
-                <span className="flex items-center gap-3">
-                  <WeekBadge status={w.status} />
-                  <Link href={w.status === "locked" ? `/weeks/${w.id}` : `/weeks/${w.id}/brief`}>{can.editArc(me) && w.status !== "locked" ? "Edit brief" : "Open"}</Link>
+            <li key={w.id}>
+              <RowLink href={w.status === "locked" ? `/weeks/${w.id}` : `/weeks/${w.id}/brief`}>
+                <span className="flex flex-wrap items-center justify-between gap-2">
+                  <strong>{fmtDate(w.date)}: {w.passage}</strong>
+                  <span className="flex items-center gap-3">
+                    <WeekBadge status={w.status} />
+                    <span className="font-medium text-brand-800">{can.editArc(me) && w.status !== "locked" ? "Edit brief" : "Open"}</span>
+                  </span>
                 </span>
-              </div>
-              {w.working_title && <p>{w.working_title}</p>}
-              {w.big_idea ? <p className="text-meta"><strong>Big idea:</strong> {w.big_idea}</p> : w.big_idea_candidates.length > 0 ? (
-                <div className="text-meta"><strong>Candidates:</strong><ul className="ml-5 list-disc">{w.big_idea_candidates.map((c, i) => <li key={i}>{c}</li>)}</ul></div>
-              ) : null}
-              {w.gospel_thread && <p className="text-meta"><strong>Gospel thread:</strong> {w.gospel_thread}</p>}
+                {w.working_title && <span className="block">{w.working_title}</span>}
+                {w.big_idea ? <span className="block text-meta"><strong>Big idea:</strong> {w.big_idea}</span> : w.big_idea_candidates.length > 0 ? (
+                  <span className="block text-meta"><strong>Candidates:</strong><span className="mt-0.5 block">{w.big_idea_candidates.map((c, i) => <span key={i} className="block">{c}</span>)}</span></span>
+                ) : null}
+                {w.gospel_thread && <span className="block text-meta"><strong>Gospel thread:</strong> {w.gospel_thread}</span>}
+              </RowLink>
             </li>
           ))}
         </ul>

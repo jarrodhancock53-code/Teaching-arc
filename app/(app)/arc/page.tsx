@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Card, PageTitle } from "@/components/ui";
-import { WeekBadge, fmtDate } from "@/components/status";
+import { Badge, Card, PageTitle, RowLink } from "@/components/ui";
+import { fmtDate, fmtDateShort } from "@/components/status";
 import { ReadOnlyNote } from "@/components/guard";
 import { can } from "@/lib/auth/can";
 import { currentDrafts, sundaysBetween } from "@/lib/data/helpers";
@@ -30,35 +30,45 @@ export default function ArcBoard() {
           const blockInterruptions = interruptions.filter((i) => i.date >= b.start_date && i.date <= b.end_date);
           const items = [...bw.map((w) => ({ date: w.date, w })), ...blockInterruptions.map((i) => ({ date: i.date, i }))].sort((a, c) => a.date.localeCompare(c.date));
           const empty = sundaysBetween(b.start_date, b.end_date).length;
+          const lockedCount = bw.filter((w) => w.status === "locked").length;
           return (
-            <section key={b.id} aria-label={b.name} className="rounded-lg border border-slate-300 bg-slate-100 p-3">
-              <h2 className="text-lg font-semibold"><Link href={`/arc/blocks/${b.id}`}>{b.name}</Link></h2>
-              <p className="mb-3 text-meta text-slate-700">{b.passage_range}. {b.start_date} to {b.end_date}</p>
-              <ul className="space-y-2">
+            // One grouping cue: the block is a single bordered card and its weeks are hairline-separated rows.
+            <section key={b.id} aria-label={b.name} className="rounded-lg border border-slate-300 bg-white p-4">
+              <h2 className="text-lg font-semibold"><Link href={`/arc/blocks/${b.id}`} className="inline-flex min-h-11 items-center no-underline hover:underline">{b.name}</Link></h2>
+              <p className="text-meta text-slate-700">{b.passage_range}. {b.start_date} to {b.end_date}</p>
+              {bw.length > 0 && (
+                <div className="mt-2">
+                  <p className="text-meta font-medium">{lockedCount} of {bw.length} locked</p>
+                  <div aria-hidden="true" className="mt-1 h-1.5 rounded-full bg-slate-200"><div className="h-full rounded-full bg-brand-600" style={{ width: `${Math.round((lockedCount / bw.length) * 100)}%` }} /></div>
+                </div>
+              )}
+              <ul className="-mx-3 mt-2 divide-y divide-slate-200">
                 {items.map((it) =>
-                  "w" in it && it.w ? (
-                    <li key={it.w.id} className="rounded-md border border-slate-300 bg-white p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-meta text-slate-700">{fmtDate(it.w.date)}</span>
-                        <WeekBadge status={it.w.status} />
-                      </div>
-                      <Link href={it.w.status === "locked" || !planner ? `/weeks/${it.w.id}/glance` : `/weeks/${it.w.id}/brief`} className="font-medium">{it.w.passage}</Link>
-                      {it.w.working_title && <p className="text-meta">{it.w.working_title}</p>}
-                      {it.w.status === "locked" && (() => {
-                        const live = currentDrafts(drafts, it.w);
-                        const ap = live.filter((d) => d.status === "approved").length;
-                        return <p className="mt-1 text-meta"><Badge tone={ap === live.length && live.length ? "green" : "gray"}>{ap} of {live.length || generating.length} approved</Badge></p>;
-                      })()}
-                    </li>
-                  ) : (
-                    <li key={"i" + it.date} className="rounded-md border border-dashed border-slate-400 bg-slate-200 p-3 text-slate-700">
-                      <span className="text-meta">{fmtDate(it.date)}</span>
-                      <p>{"i" in it && it.i ? it.i.reason : ""} (outside the arc)</p>
+                  "w" in it && it.w ? (() => {
+                    const w = it.w;
+                    const locked = w.status === "locked";
+                    const live = locked ? currentDrafts(drafts, w) : [];
+                    const approved = live.filter((d) => d.status === "approved").length;
+                    return (
+                      <li key={w.id}>
+                        <RowLink href={locked || !planner ? `/weeks/${w.id}/glance` : `/weeks/${w.id}/brief`} quiet={locked}>
+                          <span className="flex items-center justify-between gap-2">
+                            <span className={locked ? "" : "font-medium"}>{w.passage}</span>
+                            {locked ? <span className="text-meta">{approved} of {live.length || generating.length} approved</span> : w.status === "brief_ready" ? <Badge tone="amber">Brief ready</Badge> : null}
+                          </span>
+                          <span className="block truncate text-meta text-slate-700">{fmtDateShort(w.date)}{w.working_title ? ` \u00b7 ${w.working_title}` : ""}</span>
+                        </RowLink>
+                      </li>
+                    );
+                  })() : (
+                    <li key={"i" + it.date} className="px-3 py-2.5 text-slate-700">
+                      <span className="block text-meta">{fmtDateShort(it.date)}</span>
+                      <span className="block">{"i" in it && it.i ? it.i.reason : ""} (outside the arc)</span>
                     </li>
                   ),
                 )}
               </ul>
-              {bw.length === 0 && <p className="text-slate-700">No weeks yet ({empty} Sundays in this block).</p>}
+              {bw.length === 0 && <p className="mt-2 text-slate-700">No weeks yet ({empty} Sundays in this block).</p>}
             </section>
           );
         })}
