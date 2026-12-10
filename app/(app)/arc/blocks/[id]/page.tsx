@@ -67,7 +67,7 @@ export default function BlockView({ params }: { params: Promise<{ id: string }> 
               </span>
             </Notice>
           ) : (
-            <p className="text-[0.95rem] text-slate-700">Drafting is done in parts of 4 to 6 weeks, so a full quarter can take a few minutes.</p>
+            <p className="text-meta text-slate-700">Drafting is done in parts of 4 to 6 weeks, so a full quarter can take a few minutes.</p>
           )}
         </div>
       )}
@@ -97,9 +97,9 @@ export default function BlockView({ params }: { params: Promise<{ id: string }> 
                   </div>
                   <p>{p.working_title}</p>
                   <ul className="ml-5 list-disc">{p.big_idea_candidates.map((c, i) => <li key={i}>{c} <Badge>candidate</Badge></li>)}</ul>
-                  <p className="text-[0.95rem]">Gospel thread: {p.gospel_thread}</p>
-                  {p.pacing_note && <p className="text-[0.95rem]">Pacing: {p.pacing_note}</p>}
-                  {p.flags.map((f, i) => <p key={i} className="text-[0.95rem] text-amber-900">Flag: {f}</p>)}
+                  <p className="text-meta">Gospel thread: {p.gospel_thread}</p>
+                  {p.pacing_note && <p className="text-meta">Pacing: {p.pacing_note}</p>}
+                  {p.flags.map((f, i) => <p key={i} className="text-meta text-amber-900">Flag: {f}</p>)}
                 </li>
               );
             })}
@@ -127,10 +127,10 @@ export default function BlockView({ params }: { params: Promise<{ id: string }> 
                 </span>
               </div>
               {w.working_title && <p>{w.working_title}</p>}
-              {w.big_idea ? <p className="text-[0.95rem]"><strong>Big idea:</strong> {w.big_idea}</p> : w.big_idea_candidates.length > 0 ? (
-                <div className="text-[0.95rem]"><strong>Candidates:</strong><ul className="ml-5 list-disc">{w.big_idea_candidates.map((c, i) => <li key={i}>{c}</li>)}</ul></div>
+              {w.big_idea ? <p className="text-meta"><strong>Big idea:</strong> {w.big_idea}</p> : w.big_idea_candidates.length > 0 ? (
+                <div className="text-meta"><strong>Candidates:</strong><ul className="ml-5 list-disc">{w.big_idea_candidates.map((c, i) => <li key={i}>{c}</li>)}</ul></div>
               ) : null}
-              {w.gospel_thread && <p className="text-[0.95rem]"><strong>Gospel thread:</strong> {w.gospel_thread}</p>}
+              {w.gospel_thread && <p className="text-meta"><strong>Gospel thread:</strong> {w.gospel_thread}</p>}
             </li>
           ))}
         </ul>
@@ -150,8 +150,8 @@ export default function BlockView({ params }: { params: Promise<{ id: string }> 
                     {f.sort((a, b) => order[a.severity] - order[b.severity]).map((x, i) => (
                       <li key={i}>
                         <p>{x.finding}</p>
-                        <p className="text-[0.95rem] text-slate-700">Weeks: {x.weeks.map((d, k) => { const w = weekFor(d); return <span key={d}>{k > 0 && ", "}{w ? <Link href={w.status === "locked" ? `/weeks/${w.id}` : `/weeks/${w.id}/brief`}>{d}</Link> : d}</span>; })} {x.refs.length > 0 && `(${x.refs.join(", ")})`}</p>
-                        <p className="text-[0.95rem]">{x.suggestion}</p>
+                        <p className="text-meta text-slate-700">Weeks: {x.weeks.map((d, k) => { const w = weekFor(d); return <span key={d}>{k > 0 && ", "}{w ? <Link href={w.status === "locked" ? `/weeks/${w.id}` : `/weeks/${w.id}/brief`}>{d}</Link> : d}</span>; })} {x.refs.length > 0 && `(${x.refs.join(", ")})`}</p>
+                        <p className="text-meta">{x.suggestion}</p>
                       </li>
                     ))}
                   </ul>

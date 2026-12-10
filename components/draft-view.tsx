@@ -58,7 +58,7 @@ export function DraftView({ content, review, checks }: { content: TrackContent; 
               <div className="rounded bg-amber-50 px-2 ring-1 ring-amber-300">{body}</div>
               <div className="space-y-2">
                 {notes.map((n, k) => (
-                  <aside key={k} className="rounded border border-amber-700 bg-amber-50 p-2 text-[0.95rem]">
+                  <aside key={k} className="rounded border border-amber-700 bg-amber-50 p-2 text-meta">
                     <Badge tone={n.verdict === "fail" ? "red" : "amber"}>{n.item.replace(/_/g, " ")}: {n.verdict}</Badge>
                     <p className="mt-1">{n.note}</p>
                     {n.fix && <p className="mt-1">Fix: {n.fix}</p>}

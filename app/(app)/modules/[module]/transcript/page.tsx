@@ -158,7 +158,7 @@ export default function TranscriptReview({ params }: { params: Promise<{ module:
           <label htmlFor="tx" className="mb-1 block font-medium">Or paste the transcript</label>
           <Textarea id="tx" rows={10} value={text} onChange={(e) => setText(e.target.value)} />
           <Button className="mt-3" disabled={!text.trim() || !!busy} onClick={runExtract}>Find the answers</Button>
-          <p className="mt-2 text-[0.95rem] text-slate-700">Passages about a named person&apos;s health, family, conduct, finances or work are excluded and are not quoted.</p>
+          <p className="mt-2 text-meta text-slate-700">Passages about a named person&apos;s health, family, conduct, finances or work are excluded and are not quoted.</p>
         </Card>
       )}
 
@@ -185,7 +185,7 @@ export default function TranscriptReview({ params }: { params: Promise<{ module:
                   <span className="flex gap-2"><Badge tone={tone}>{a.status.replace("_", " ")}</Badge>{a.proposed_answer !== null && <Badge>{a.confidence}</Badge>}</span>
                 </div>
                 <p className="mt-2"><strong>Proposed:</strong> {coerced !== undefined ? answerText(q, coerced, { members }) || "(empty)" : a.proposed_answer !== null && a.proposed_answer !== undefined ? `${String(typeof a.proposed_answer === "string" ? a.proposed_answer : JSON.stringify(a.proposed_answer))} (needs editing to fit this question)` : "No answer proposed."}</p>
-                {a.quotes.map((qt, i) => <blockquote key={i} className="mt-1 border-l-4 border-slate-300 pl-3 text-slate-800">“{qt.text}” <span className="text-[0.95rem] text-slate-700">{qt.speaker}{qt.timestamp ? `, ${qt.timestamp}` : ""}</span></blockquote>)}
+                {a.quotes.map((qt, i) => <blockquote key={i} className="mt-1 border-l-4 border-slate-300 pl-3 text-slate-800">“{qt.text}” <span className="text-meta text-slate-700">{qt.speaker}{qt.timestamp ? `, ${qt.timestamp}` : ""}</span></blockquote>)}
                 {a.dissent && <p className="mt-2 text-red-900"><strong>Dissent:</strong> {a.dissent}</p>}
                 {a.notes && <p className="mt-1 text-slate-700">{a.notes}</p>}
                 <fieldset className="mt-3 flex flex-wrap gap-4" aria-label={`Decision for ${q.id}`}>

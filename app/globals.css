@@ -1,7 +1,29 @@
 @import "tailwindcss";
 
-html { font-size: 17px; }
-body { @apply bg-stone-50 text-slate-900 antialiased; line-height: 1.55; }
-a { @apply underline decoration-slate-400 underline-offset-2; }
-a:hover { @apply decoration-slate-900; }
-:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+/* Design tokens (design-pass-1). One calm primary plus slate neutrals; everything else derives from these.
+   Spacing is Tailwind's 4px base. Type: root 17px; title 1.5rem, section 1.125rem, body 1rem, meta 0.9375rem.
+   Radius is 8px for cards and controls. Elevation is a 1px border; shadows only on floating panels. */
+@theme {
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-300: #5eead4;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.5rem;
+  --text-meta: 0.9375rem;
+  --text-meta--line-height: 1.5;
+}
+
+/* Base rules sit in a layer so utility classes such as no-underline can override them. */
+@layer base {
+  html { font-size: 17px; }
+  body { @apply bg-slate-50 text-slate-900 antialiased; line-height: 1.55; }
+  /* Links: teal and underlined in running text. Nav items, list titles and row actions opt out with no-underline. */
+  a { @apply text-brand-800 underline decoration-brand-300 underline-offset-2; }
+  a:hover { @apply decoration-brand-800; }
+  :focus-visible { outline: 3px solid var(--color-brand-700); outline-offset: 2px; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-brand-700); }
+}

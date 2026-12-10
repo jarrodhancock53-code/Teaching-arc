@@ -31,28 +31,28 @@ export default function ArcBoard() {
           const items = [...bw.map((w) => ({ date: w.date, w })), ...blockInterruptions.map((i) => ({ date: i.date, i }))].sort((a, c) => a.date.localeCompare(c.date));
           const empty = sundaysBetween(b.start_date, b.end_date).length;
           return (
-            <section key={b.id} aria-label={b.name} className="rounded-lg border border-slate-300 bg-stone-100 p-3">
+            <section key={b.id} aria-label={b.name} className="rounded-lg border border-slate-300 bg-slate-100 p-3">
               <h2 className="text-lg font-semibold"><Link href={`/arc/blocks/${b.id}`}>{b.name}</Link></h2>
-              <p className="mb-3 text-[0.95rem] text-slate-700">{b.passage_range}. {b.start_date} to {b.end_date}</p>
+              <p className="mb-3 text-meta text-slate-700">{b.passage_range}. {b.start_date} to {b.end_date}</p>
               <ul className="space-y-2">
                 {items.map((it) =>
                   "w" in it && it.w ? (
                     <li key={it.w.id} className="rounded-md border border-slate-300 bg-white p-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[0.95rem] text-slate-700">{fmtDate(it.w.date)}</span>
+                        <span className="text-meta text-slate-700">{fmtDate(it.w.date)}</span>
                         <WeekBadge status={it.w.status} />
                       </div>
                       <Link href={it.w.status === "locked" || !planner ? `/weeks/${it.w.id}/glance` : `/weeks/${it.w.id}/brief`} className="font-medium">{it.w.passage}</Link>
-                      {it.w.working_title && <p className="text-[0.95rem]">{it.w.working_title}</p>}
+                      {it.w.working_title && <p className="text-meta">{it.w.working_title}</p>}
                       {it.w.status === "locked" && (() => {
                         const live = currentDrafts(drafts, it.w);
                         const ap = live.filter((d) => d.status === "approved").length;
-                        return <p className="mt-1 text-[0.95rem]"><Badge tone={ap === live.length && live.length ? "green" : "gray"}>{ap} of {live.length || generating.length} approved</Badge></p>;
+                        return <p className="mt-1 text-meta"><Badge tone={ap === live.length && live.length ? "green" : "gray"}>{ap} of {live.length || generating.length} approved</Badge></p>;
                       })()}
                     </li>
                   ) : (
                     <li key={"i" + it.date} className="rounded-md border border-dashed border-slate-400 bg-slate-200 p-3 text-slate-700">
-                      <span className="text-[0.95rem]">{fmtDate(it.date)}</span>
+                      <span className="text-meta">{fmtDate(it.date)}</span>
                       <p>{"i" in it && it.i ? it.i.reason : ""} (outside the arc)</p>
                     </li>
                   ),

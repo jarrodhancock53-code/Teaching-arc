@@ -73,7 +73,7 @@ export default function Home() {
                       <Link href={can.editArc(me) ? `/weeks/${w.id}/brief` : `/arc`}>{w.passage} ({fmtDate(w.date)})</Link>
                       <Badge tone={d < 0 ? "red" : d <= 14 ? "amber" : "gray"}>{d < 0 ? `${-d} days overdue` : d === 0 ? "due today" : `due in ${d} days`}</Badge>
                     </div>
-                    {missing.length > 0 && <p className="text-[0.95rem] text-slate-700">Brief missing: {missing.length} item{missing.length === 1 ? "" : "s"}</p>}
+                    {missing.length > 0 && <p className="text-meta text-slate-700">Brief missing: {missing.length} item{missing.length === 1 ? "" : "s"}</p>}
                   </li>
                 );
               })}

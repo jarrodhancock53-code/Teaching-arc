@@ -113,7 +113,7 @@ export function QuestionInput({ q, value, onChange, ctx }: Props) {
           {rows.map((row, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2">
               {fields.map((f) => <div key={f.key} className="min-w-40 flex-1"><Field f={f} id={`${id}-${i}-${f.key}`} ctx={ctx} value={row[f.key]} onChange={(v) => onChange(rows.map((r, j) => (j === i ? { ...r, [f.key]: v } : r)))} /></div>)}
-              {!ctx.disabled && <Button variant="ghost" small onClick={() => onChange(rows.filter((_, j) => j !== i))}>Remove</Button>}
+              {!ctx.disabled && <Button variant="quiet" small onClick={() => onChange(rows.filter((_, j) => j !== i))}>Remove</Button>}
             </div>
           ))}
           {!ctx.disabled && <Button variant="secondary" small onClick={() => onChange([...rows, Object.fromEntries(fields.map((f) => [f.key, ""]))])}>Add a row</Button>}

@@ -131,7 +131,7 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
                   <p className="mb-2 text-slate-700">Preview of the Google Doc <strong>{name}</strong>. Google export arrives in phase 2; for now you can download this as markdown.</p>
                   <div className="rounded border border-slate-300 bg-white p-4" dangerouslySetInnerHTML={{ __html: markdownToHtml(md) }} />
                   <Button className="mt-3" onClick={download}>Download markdown</Button>
-                  {shown.exported_at && <p className="mt-2 text-[0.95rem]">Exported {new Date(shown.exported_at).toLocaleString()}.</p>}
+                  {shown.exported_at && <p className="mt-2 text-meta">Exported {new Date(shown.exported_at).toLocaleString()}.</p>}
                 </div>
               )}
             </Card>
@@ -155,7 +155,7 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
                   <Label htmlFor="note">Tell the drafter what to change</Label>
                   <Textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} />
                   <Button className="mt-3" variant="secondary" onClick={async () => { if (await act(async () => { const r = await regenerateWithNote(env, shown.id, me, note); return r; }, "Regenerating. Your previous version stays in the history.")) setNote(""); }}>Regenerate</Button>
-                  <p className="mt-2 text-[0.95rem] text-slate-700">Regenerating clears any approval.</p>
+                  <p className="mt-2 text-meta text-slate-700">Regenerating clears any approval.</p>
                 </Card>
               )}
               <Card title="Automated checks">
@@ -172,7 +172,7 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
                 )}
               </Card>
               <Card title="History">
-                <ul className="space-y-1 text-[0.95rem]">{shown.owner_edits.history.map((h, i) => <li key={i}>{new Date(h.at).toLocaleString()}: {h.kind}{h.by ? ` by ${memberName(members, h.by)}` : ""}{h.note ? ` (${h.note})` : ""}</li>)}</ul>
+                <ul className="space-y-1 text-meta">{shown.owner_edits.history.map((h, i) => <li key={i}>{new Date(h.at).toLocaleString()}: {h.kind}{h.by ? ` by ${memberName(members, h.by)}` : ""}{h.note ? ` (${h.note})` : ""}</li>)}</ul>
               </Card>
             </aside>
           </div>

@@ -31,7 +31,7 @@ export default function WeekView({ params }: { params: Promise<{ id: string }> }
 
   return (
     <Guard allowed={allowed} who="planners, admins and track owners">
-      <PageTitle sub={`${fmtDate(week.date)}${week.working_title ? `. ${week.working_title}` : ""}`} actions={<><WeekBadge status={week.status} /><Badge tone="blue">{summary}</Badge><Link href={`/weeks/${id}/glance`}>Week at a glance</Link>{can.editArc(me) && <Link href={`/weeks/${id}/brief`}>Brief{week.status === "locked" ? " / unlock" : ""}</Link>}</>}>
+      <PageTitle sub={`${fmtDate(week.date)}${week.working_title ? `. ${week.working_title}` : ""}`} actions={<><WeekBadge status={week.status} /><Badge tone="info">{summary}</Badge><Link href={`/weeks/${id}/glance`}>Week at a glance</Link>{can.editArc(me) && <Link href={`/weeks/${id}/brief`}>Brief{week.status === "locked" ? " / unlock" : ""}</Link>}</>}>
         {week.passage}
       </PageTitle>
       {msg && <div className="mb-4"><Notice tone="red">{msg}</Notice></div>}
@@ -45,7 +45,7 @@ export default function WeekView({ params }: { params: Promise<{ id: string }> }
           <dt className="font-medium">Application</dt><dd>{week.application || "Not set"}</dd>
           {week.hard_question && (<><dt className="font-medium">Hard question</dt><dd>{week.hard_question}</dd></>)}
         </dl>
-        {week.status === "locked" && <p className="mt-3 text-[0.95rem] text-slate-700">Locked at version {week.version} by {memberName(members, week.locked_by)}.</p>}
+        {week.status === "locked" && <p className="mt-3 text-meta text-slate-700">Locked at version {week.version} by {memberName(members, week.locked_by)}.</p>}
       </Card>
 
       {week.status !== "locked" ? (
@@ -59,16 +59,16 @@ export default function WeekView({ params }: { params: Promise<{ id: string }> }
               const interrupted = d && isActiveDraft(d) && !activeRuns.has(d.id);
               return (
                 <Card key={t.id} title={t.name} actions={d ? <DraftBadge status={d.status} /> : <Badge>No draft</Badge>}>
-                  <p className="text-[0.95rem] text-slate-700">Owner: {memberName(members, t.owner_member_id)}{t.backup_member_id ? `. Backup: ${memberName(members, t.backup_member_id)}` : ""}</p>
+                  <p className="text-meta text-slate-700">Owner: {memberName(members, t.owner_member_id)}{t.backup_member_id ? `. Backup: ${memberName(members, t.backup_member_id)}` : ""}</p>
                   {d?.content && <p className="mt-2">{(d.content as { big_idea_kids?: string; big_idea_students?: string; outline?: { big_idea?: string } | null; recap?: string }).big_idea_kids ?? (d.content as { big_idea_students?: string }).big_idea_students ?? (d.content as { outline?: { big_idea?: string } | null }).outline?.big_idea ?? (d.content as { recap?: string }).recap?.slice(0, 160)}</p>}
-                  {d?.review && <p className="mt-2 text-[0.95rem]">Review: <Badge tone={d.review.overall === "ready" ? "green" : d.review.overall === "needs_changes" ? "red" : "amber"}>{d.review.overall.replace("_", " ")}</Badge></p>}
+                  {d?.review && <p className="mt-2 text-meta">Review: <Badge tone={d.review.overall === "ready" ? "green" : d.review.overall === "needs_changes" ? "red" : "amber"}>{d.review.overall.replace("_", " ")}</Badge></p>}
                   {d?.owner_edits.last_error && <p className="mt-2 text-red-800">{d.owner_edits.last_error}</p>}
                   <div className="mt-3 flex flex-wrap gap-2">
                     {d && d.content && <Link href={`/weeks/${id}/tracks/${t.key}`}>Open draft</Link>}
                     {d && (d.status === "failed" || interrupted) && can.retryDraft(me, t) && (
                       <Button small variant="secondary" onClick={async () => { const r = await retryDraft(env, d.id, me); if (!r.ok) setMsg(r.error); }}>Retry</Button>
                     )}
-                    {d && !can.regenerateTrack(me, t) && d.content && <span className="text-[0.95rem] text-slate-700">Only {memberName(members, t.owner_member_id)} can regenerate.</span>}
+                    {d && !can.regenerateTrack(me, t) && d.content && <span className="text-meta text-slate-700">Only {memberName(members, t.owner_member_id)} can regenerate.</span>}
                   </div>
                 </Card>
               );
@@ -81,8 +81,8 @@ export default function WeekView({ params }: { params: Promise<{ id: string }> }
                   <li key={i}>
                     <Badge tone={c.verdict === "pass" ? "green" : c.verdict === "fail" ? "red" : "amber"}>{c.item.replace(/_/g, " ")}: {c.verdict}</Badge>
                     <p className="mt-1">{c.note}</p>
-                    {c.verdict !== "pass" && c.fix && <p className="text-[0.95rem]">Fix: {c.fix}</p>}
-                    {c.quotes.map((q, k) => <p key={k} className="ml-3 border-l-2 border-slate-300 pl-3 text-[0.95rem] text-slate-700">{q}</p>)}
+                    {c.verdict !== "pass" && c.fix && <p className="text-meta">Fix: {c.fix}</p>}
+                    {c.quotes.map((q, k) => <p key={k} className="ml-3 border-l-2 border-slate-300 pl-3 text-meta text-slate-700">{q}</p>)}
                   </li>
                 ))}
               </ul>
