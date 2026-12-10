@@ -128,3 +128,20 @@ export function RowLink({ href, children, className, quiet, labelled }: { href: 
     </Link>
   );
 }
+
+/**
+ * Shown while a screen's data is on its way, instead of a blank page. Quiet on purpose: grey bars, no spinner,
+ * and still for anyone who asks for reduced motion. `label` carries the progress text a screen already has.
+ */
+export function Loading({ label = "Loading…" }: { label?: string }) {
+  return (
+    <div role="status" aria-busy="true" className="space-y-3 py-2">
+      <p className="text-slate-700">{label}</p>
+      <div aria-hidden="true" className="space-y-3 motion-safe:animate-pulse">
+        <div className="h-7 w-2/3 rounded-md bg-slate-200 md:w-1/3" />
+        <div className="h-24 rounded-lg bg-slate-200" />
+        <div className="h-24 rounded-lg bg-slate-200" />
+      </div>
+    </div>
+  );
+}

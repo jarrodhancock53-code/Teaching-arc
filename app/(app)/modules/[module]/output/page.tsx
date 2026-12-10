@@ -2,7 +2,7 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Button, Card, Notice, Textarea } from "@/components/ui";
+import { Button, Card, Loading, Notice, Textarea } from "@/components/ui";
 import { Guard } from "@/components/guard";
 import { ModuleHeader } from "@/components/module-header";
 import { can } from "@/lib/auth/can";
@@ -23,7 +23,7 @@ export default function ModuleOutput({ params }: { params: Promise<{ module: str
   const { data: run } = useQuery((s) => currentRun({ store: s, ai: env.ai }, module as ModuleName), [module]);
   useEffect(() => { loadModule(module).then(setDef).catch(() => setDef(null)); }, [module]);
 
-  if (!me || !church) return <p>Loading…</p>;
+  if (!me || !church) return <Loading />;
   if (module !== "planning" && module !== "responsible_ai") return <p>Unknown module.</p>;
 
   const generate = async () => {

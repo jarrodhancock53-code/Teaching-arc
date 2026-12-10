@@ -3,7 +3,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Notice } from "@/components/ui";
+import { Badge, Button, Card, Loading, Notice } from "@/components/ui";
 import { Guard } from "@/components/guard";
 import { ModuleHeader } from "@/components/module-header";
 import { QuestionInput } from "@/components/question-input";
@@ -31,9 +31,9 @@ export default function Questionnaire({ params }: { params: Promise<{ module: st
     if (run && !answers) setAnswers(run.answers);
   }, [run, answers]);
 
-  if (!me || !church) return <p>Loading…</p>;
+  if (!me || !church) return <Loading />;
   if (module !== "planning" && module !== "responsible_ai") return <p>Unknown module.</p>;
-  if (!def) return <p>Loading…</p>;
+  if (!def) return <Loading />;
 
   const ctx = {
     answers: answers ?? {}, members, disabled: !editable, lockedKeys: module === "planning" && raiRun ? ["sunday"] : [],
@@ -90,7 +90,7 @@ export default function Questionnaire({ params }: { params: Promise<{ module: st
         <Notice tone="green" title="Answers confirmed.">
           <p>Next: <Link href={`/modules/${module}/output`}>generate and review the documents</Link>.</p>
         </Notice>
-      ) : !answers ? <p>Loading…</p> : (
+      ) : !answers ? <Loading /> : (
         <div className="space-y-5">
           {run.status === "extracted" && <Notice>These answers came from a transcript review that is not confirmed yet. <Link href={`/modules/${module}/transcript`}>Continue the review</Link>.</Notice>}
           {/* Stays in view while scrolling a long form: how far along, and where to go next. */}

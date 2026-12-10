@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Disclosure, Input, Label, Notice, PageTitle, Select, Textarea } from "@/components/ui";
+import { Badge, Button, Disclosure, Input, Label, Loading, Notice, PageTitle, Select, Textarea } from "@/components/ui";
 import { Guard } from "@/components/guard";
 import { MembersEditor } from "@/components/members-editor";
 import { can } from "@/lib/auth/can";
@@ -13,7 +13,7 @@ export default function Settings() {
   const { data: tracks } = useQuery((s) => s.list("tracks"));
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<{ tone: "green" | "red"; text: string } | null>(null);
-  if (!me || !church || !tracks) return <p>Loading…</p>;
+  if (!me || !church || !tracks) return <Loading />;
   const set = <K extends keyof typeof church.profile>(k: K, v: string) => store.update("churches", church.id, { profile: { ...church.profile, [k]: v } });
   const setTrack = async (t: Track, patch: Partial<Track>) => {
     await store.update("tracks", t.id, patch);

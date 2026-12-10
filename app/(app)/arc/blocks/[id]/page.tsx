@@ -2,7 +2,7 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Notice, PageTitle, RowLink } from "@/components/ui";
+import { Badge, Button, Card, Loading, Notice, PageTitle, RowLink } from "@/components/ui";
 import { WeekBadge, fmtDate } from "@/components/status";
 import { Guard } from "@/components/guard";
 import { can } from "@/lib/auth/can";
@@ -18,7 +18,7 @@ export default function BlockView({ params }: { params: Promise<{ id: string }> 
     const [block, weeks, drafts, reports] = await Promise.all([s.get("blocks", id), s.list("weeks"), s.list("arc_drafts", { block_id: id }), s.list("coverage_reports")]);
     return { block, weeks: weeks.filter((w) => w.block_id === id).sort((a, b) => a.date.localeCompare(b.date)), proposal: drafts[0], report: reports.find((r) => r.block_id === id && r.scope === "block") };
   }, [id]);
-  if (!data || !me) return <p>Loading…</p>;
+  if (!data || !me) return <Loading />;
   const { block, weeks, proposal, report } = data;
   if (!block) return <p>Block not found.</p>;
 

@@ -226,3 +226,13 @@ Opening Home on a fresh store creates each "Lock deadline" notification twice (4
 - Settings: sections fold. Tracks and owners and Members stay open; Church profile, AI settings and Google Drive are closed with a one-line summary; Store controls (Reset) is last and closed. Setup keeps its two cards open.
 - Checkbox rows are 44px tall. The members table scrolls sideways inside its card on a phone instead of crushing its columns.
 - Images: `docs/design-audit/pass3/`. Gate: typecheck clean, lint 0 errors (15 existing warnings), 133 unit tests, build compiles, 17 e2e (12 existing, 5 new in `tests/e2e/pass3.spec.ts`; two existing tests now open a folded section first).
+
+## Pass 4 log (success states, empty and loading states, login, accessibility)
+
+- Success 1, after Lock: the week view says "Four drafts are being prepared" with the existing progress text and one next step (each owner reviews and approves, and is told when it is ready). When drafting ends it reads "Four drafts are ready for review". Shown once, right after the lock (the Brief screen sets a flag in session storage), so a reload shows the plain page.
+- Success 2, after the last approval: "All four tracks approved" with one link back to the Arc board. On the week view and the glance, and on the track page where the approval happens. It shows only when every track that should have a draft has an approved current draft.
+- Empty states: Arc block with no weeks (Draft this block, planners only), Home with nothing due (Open the Arc board), Track review with no draft (Open the brief to lock this week, or Back to the week).
+- Loading: one quiet placeholder (`Loading` in `components/ui`) in place of the blank "Loading…" line on all 12 screens. Still under reduced motion.
+- Login uses the shared primitives, an error Notice and a full-width button on a phone.
+- Brief checklist groups live in `components/brief-groups.ts`. A unit test checks that every message in `lib/checks/brief.ts` maps to a group, by driving each branch and by scanning the source for new messages. A message with no group lands under "Something else", so Lock can never be blocked with an empty checklist.
+- Accessibility: contrast 1666 text elements on 15 screens at 390 and 1280, no pair under 4.5:1 (lowest 5.47:1, white on the primary button). Focus ring on all 185 keyboard tab stops (3px teal; the only exception is the Next.js dev badge). Escape now closes the Menu and the bell panel and returns focus to the button. Keyboard-only Menu and approval flows are covered by e2e.

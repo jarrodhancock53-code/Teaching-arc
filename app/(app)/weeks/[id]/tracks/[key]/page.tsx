@@ -2,7 +2,7 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Disclosure, Label, Notice, PageTitle, Textarea } from "@/components/ui";
+import { Badge, Button, Card, Disclosure, Label, Loading, Notice, PageTitle, Textarea } from "@/components/ui";
 import { DraftBadge, fmtDate } from "@/components/status";
 import { DraftView } from "@/components/draft-view";
 import { JsonEditor } from "@/components/json-editor";
@@ -13,6 +13,7 @@ import { diffLines, flatten } from "@/lib/export/diff";
 import { audit } from "@/lib/notify/notify";
 import { hardFails } from "@/lib/checks/checks";
 import { isActiveDraft } from "@/lib/pipeline/transitions";
+import { AllApproved, allTracksApproved } from "@/components/success";
 import { memberName } from "@/lib/data/helpers";
 import type { TrackContent } from "@/lib/schemas/ai";
 import type { Draft } from "@/lib/data/types";
@@ -50,12 +51,14 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
     return () => io.disconnect();
   }, [shown?.id, shown?.status]);
 
-  if (!data || !me || !church) return <p>Loading…</p>;
+  if (!data || !me || !church) return <Loading />;
   const { week } = data;
   if (!week || !track) return <p>Week or track not found.</p>;
   const owner = can.editTrack(me, track);
   const approver = can.approveTrack(me, track);
   const content = shown?.content ?? null;
+  const weekLive = data.drafts.filter((d) => d.week_version === week.version).sort((a, b) => b.created_at.localeCompare(a.created_at)).filter((d, i, all) => all.findIndex((x) => x.track_id === d.track_id) === i);
+  const expectedTracks = tracks.filter((t) => t.enabled && t.generates).length;
   const active = shown ? isActiveDraft(shown) : false;
   const interrupted = !!shown && active && !activeRuns.has(shown.id);
   const stale = shown?.status === "stale";
@@ -102,7 +105,13 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
       </PageTitle>
       {msg && <div className="mb-4"><Notice tone={msg.tone}>{msg.text}</Notice></div>}
       {!owner && !approver && <div className="mb-4"><Notice>You can read this draft. Only {memberName(members, track.owner_member_id)}{track.backup_member_id ? ` and the backup ${memberName(members, track.backup_member_id)}` : ""} can act on it.</Notice></div>}
-      {!shown && <Notice tone="amber">There is no draft for this track yet. Drafts appear after the week is locked.</Notice>}
+      {allTracksApproved(weekLive, expectedTracks) && <AllApproved count={expectedTracks} href={`/weeks/${id}`} next="See the week" />}
+      {!shown && (
+        <Notice tone="amber">
+          <p>There is no draft for this track yet. Drafts appear after the week is locked.</p>
+          <p className="mt-1">{week.status !== "locked" && can.editArc(me) ? <Link href={`/weeks/${id}/brief`} className="inline-flex min-h-11 items-center font-medium">Open the brief to lock this week</Link> : <Link href={`/weeks/${id}`} className="inline-flex min-h-11 items-center font-medium">Back to the week</Link>}</p>
+        </Notice>
+      )}
       {stale && <div className="mb-4"><Notice tone="amber" title="This draft is out of date.">The week was unlocked. Nothing regenerates until it is locked again.</Notice></div>}
       {shown?.status === "failed" && <div className="mb-4"><Notice tone="red" title="Generation failed">{shown.owner_edits.last_error}</Notice></div>}
       {(active && !interrupted) && <Notice title="Generating…">This draft is being written and reviewed. It will appear here when it is done.</Notice>}

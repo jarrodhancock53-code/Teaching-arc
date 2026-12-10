@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button, Input, Label } from "@/components/ui";
+import { Button, Input, Label, Notice } from "@/components/ui";
 
 export default function LoginPage() {
   const [pw, setPw] = useState("");
@@ -12,17 +12,19 @@ export default function LoginPage() {
     else setErr((await res.json().catch(() => ({}))).error ?? "Could not sign in.");
   }
   return (
-    <main className="mx-auto mt-12 max-w-md rounded-lg border border-slate-300 bg-white p-6 md:mt-24 md:p-8">
-      <h1 className="text-2xl font-semibold">Teaching Arc</h1>
+    <main className="mx-auto mt-8 max-w-md px-4 md:mt-24 md:px-0">
+     <div className="rounded-lg border border-slate-300 bg-white p-5 md:p-8">
+      <h1 className="text-xl font-semibold md:text-2xl">Teaching Arc</h1>
       <p className="mt-2 text-slate-700">This is a prototype. Enter the site password to continue.</p>
       <form onSubmit={submit} className="mt-6 space-y-4">
         <div>
           <Label htmlFor="pw">Site password</Label>
           <Input id="pw" type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} />
         </div>
-        {err && <p role="alert" className="text-red-800">{err}</p>}
-        <Button type="submit">Continue</Button>
+        {err && <Notice tone="red">{err}</Notice>}
+        <Button type="submit" className="w-full md:w-auto">Continue</Button>
       </form>
+     </div>
     </main>
   );
 }
