@@ -91,3 +91,23 @@ export function PageTitle({ children, sub, actions }: { children: ReactNode; sub
     </div>
   );
 }
+
+/**
+ * A card whose body folds away. Native <details>, so it works from the keyboard and with screen readers.
+ * The one-line summary says what is inside, so closing it never hides the verdict. Callers open it by
+ * default whenever something inside needs a person's attention.
+ */
+export function Disclosure({ title, summary, defaultOpen, children, className }: { title: string; summary?: ReactNode; defaultOpen?: boolean; children: ReactNode; className?: string }) {
+  return (
+    <details open={defaultOpen} className={cx("group rounded-lg border border-slate-300 bg-white", className)}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg p-4 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          {summary && <span className="block text-meta text-slate-700">{summary}</span>}
+        </span>
+        <svg className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      </summary>
+      <div className="px-4 pb-4 md:px-5 md:pb-5">{children}</div>
+    </details>
+  );
+}

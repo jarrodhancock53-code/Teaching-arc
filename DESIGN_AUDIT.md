@@ -141,3 +141,69 @@ Tokens go in `app/globals.css` under `@theme`, so Tailwind classes derive from t
 - Roles, permissions, lock and approve rules, stale handling, AI output text, `lib/*`, `/prompts`, `/modules`, `/templates`, `/evals`.
 - The "Acting as" switcher and the mock-mode notice. They are needed for the prototype and for honesty, only smaller on phones.
 - No dark mode, no icon library, no new screens, no new data.
+
+---
+
+# Pass 1 log (ranks 1, 2 and 3)
+
+Approved with four changes, all applied: (1) the phone approval bar is never a one-tap Approve, (2) the acting member's name stays visible in the compact header, (3) two success states are defined for Pass 4 (below), (4) every changed screen has 1280px before and after images in `docs/design-audit/pass1/`. Pass 1 is three commits: shell, tokens and primitives, then Track review.
+
+## What changed
+
+| Commit | Change | Law | Trade-off |
+| --- | --- | --- | --- |
+| Shell | Phone header is one 56px bar: brand, bell, Menu. A slim second line always shows "Acting as <name>" and the mock-mode flag. The nav, the member switcher and the roles open under Menu. From `md` up the header is the same single row as before. One DOM serves both layouts, so there is still one switcher and one nav. | Occam, Cognitive load, Pareto | The switcher is one tap further away on a phone. The name is always visible, so you never lose track of who is acting. Mock mode shows as "Mock mode" on the strip, with the full wording inside the menu. |
+| Tokens and primitives | Teal primary and slate neutrals in `globals.css` (`@theme`). Buttons are primary, secondary and quiet (danger is secondary in red), all at least 44px tall. Badges are quiet filled pills with no border. The old "blue" tone is now a teal "info" tone. `text-meta` replaces 36 uses of `text-[0.95rem]`. Radius is 8px. Login now uses the shared primitives. | Similarity, Von Restorff, Aesthetic-usability | Everything looks different at once. Desktop controls are about 11px taller because the 44px rule applies at every width. |
+| Track review | The approval card keeps its place and its rules. On a phone a bar at the bottom shows the draft's status and a "Review and approve" button that scrolls to the approval card and focuses it. It appears only when this member can approve now, and hides while the card is on screen. Automated checks, Second-pass review and History fold away with a one-line summary, and Regenerate with a note is folded. A section opens by default whenever something in it needs a person: any check that is not a pass, any review verdict that is not a pass, an overall result other than ready, or a note being typed. | Serial position, Von Restorff, Progressive disclosure | Passing checks are one tap away. Anything that is not a pass opens by itself, so the safety information is never hidden. |
+
+## A bug found on the way, fixed in commit 2
+
+The global `a { underline }` rule sat outside any CSS layer, so it beat every Tailwind utility. The brand and the nav links carried `no-underline` and were underlined anyway. The base rules now sit in `@layer base`, so `no-underline` works as written.
+
+## Unchanged on purpose
+
+- The approval logic: the needs-changes acknowledgement, the hard-check block on Approve, and every disabled rule. The bar only scrolls. A test checks that clicking it approves nothing.
+- The text of the AI-generated draft and review, and every id the e2e tests use. No tests had to change.
+- Desktop structure: same header row, same two-column Track review.
+
+## Measured at 390px (before to after)
+
+| Screen | Sideways scroll | Targets under 44px | Header height |
+| --- | --- | --- | --- |
+| Home | 50 to 0 | 17 to 10 | 324 to 90 |
+| Arc | 50 to 0 | 24 to 16 | 324 to 90 |
+| Block | 50 to 0 | 20 to 12 | 324 to 90 |
+| Brief | 50 to 0 | 14 to 0 | 324 to 90 |
+| Week view | 50 to 0 | 14 to 6 | 324 to 90 |
+| Track review | 50 to 0 | 11 to 1 | 324 to 90 |
+| Glance | 50 to 0 | 8 to 1 | 324 to 90 |
+| Module questionnaire | 50 to 0 | 10 to 1 | 324 to 90 |
+| Settings | 50 to 0 | 67 to 38 | 324 to 90 |
+
+What is left under 44px is inline text links in list rows (Pass 2 makes whole rows the tap target) and the checkbox squares in Settings and Setup (Pass 3). Every button, select and field now passes.
+
+## Desktop at 1280px
+
+Same structure on all 14 screens. No horizontal overflow and no console errors. Page heights moved by between -13px and +68px (the Brief page is the +68, from 44px controls). Before and after images are in `docs/design-audit/pass1/`. The e2e suite runs at 1280px and passes unchanged.
+
+## Contrast (WCAG)
+
+Every text pair is at least 5.4:1 and every control boundary at least 4.7:1. White on the primary button is 5.47:1, links on the page are 7.25:1, badge text is 8.2 to 8.4:1, secondary text is 9.9:1, and the focus ring is 5.47:1 against white.
+
+## Keyboard and screen reader basics
+
+- Menu and Notifications are real buttons with `aria-expanded`. Menu also has `aria-controls`. A closed menu is `display: none`, so its links are not reachable by Tab.
+- The folded sections are native `<details>` and `<summary>`, so they work from the keyboard. Each title stays a heading.
+- The approval bar's button moves focus to the approval card, which can take focus but is not in the tab order.
+- The focus ring is 3px teal on every control.
+
+## Defined for Pass 4: two success states and nothing else
+
+1. After Lock: "Four drafts are being prepared." Shown on the week view right after a lock, calm and brief, with the plain next step (each owner will be notified when their draft is ready).
+2. After the last approval: "All four tracks approved." Shown on the week view and the glance when the fourth track is approved.
+
+No other celebration anywhere.
+
+## Found, out of scope, queued as its own task
+
+Opening Home on a fresh store creates each "Lock deadline" notification twice (4 rows instead of 2). It comes from `checkDeadlines` in `lib/notify/notify.ts`, outside this pass's allowed folders, so I did not touch it.
