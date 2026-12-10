@@ -2,7 +2,7 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Label, Notice, PageTitle, Textarea } from "@/components/ui";
+import { Badge, Button, Card, Disclosure, Label, Notice, PageTitle, Textarea } from "@/components/ui";
 import { DraftBadge, fmtDate } from "@/components/status";
 import { DraftView } from "@/components/draft-view";
 import { JsonEditor } from "@/components/json-editor";
@@ -40,6 +40,16 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
     if (mode === "compare" && shown) void lastApprovedSnapshot(env, shown).then(setSnapshot);
   }, [mode, shown, env]);
 
+  // The phone approval bar hides itself while the approval card is on screen.
+  const [approvalInView, setApprovalInView] = useState(false);
+  useEffect(() => {
+    const el = document.getElementById("approval");
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setApprovalInView(e.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown?.id, shown?.status]);
+
   if (!data || !me || !church) return <p>Loading…</p>;
   const { week } = data;
   if (!week || !track) return <p>Week or track not found.</p>;
@@ -50,6 +60,15 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
   const interrupted = !!shown && active && !activeRuns.has(shown.id);
   const stale = shown?.status === "stale";
   const failedChecks = shown?.auto_checks ? hardFails(shown.auto_checks) : [];
+  // Same condition that shows the Approve button in the card. The phone bar only appears when there is something to approve.
+  const canApproveNow = !!shown && approver && !stale && !active && (shown.status === "in_review" || shown.status === "needs_changes");
+  const goToApproval = () => {
+    const el = document.getElementById("approval");
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el?.focus({ preventScroll: true });
+  };
+  const checksToLook = (shown?.auto_checks ?? []).filter((c) => !c.ok).length;
+  const reviewToLook = (shown?.review?.checks ?? []).filter((c) => c.verdict !== "pass").length;
 
   const act = async (fn: () => Promise<{ ok: boolean; error?: string }>, ok: string) => {
     setMsg(null);
@@ -74,7 +93,7 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
   }
 
   return (
-    <div>
+    <div className={canApproveNow ? "pb-24 md:pb-0" : undefined}>
       <PageTitle
         sub={<>{fmtDate(week.date)}. Owner: {memberName(members, track.owner_member_id)}. Backup: {memberName(members, track.backup_member_id)}. <Link href={`/weeks/${id}`}>Week view</Link></>}
         actions={shown ? <DraftBadge status={shown.status} /> : undefined}
@@ -131,18 +150,19 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
                   <p className="mb-2 text-slate-700">Preview of the Google Doc <strong>{name}</strong>. Google export arrives in phase 2; for now you can download this as markdown.</p>
                   <div className="rounded border border-slate-300 bg-white p-4" dangerouslySetInnerHTML={{ __html: markdownToHtml(md) }} />
                   <Button className="mt-3" onClick={download}>Download markdown</Button>
-                  {shown.exported_at && <p className="mt-2 text-[0.95rem]">Exported {new Date(shown.exported_at).toLocaleString()}.</p>}
+                  {shown.exported_at && <p className="mt-2 text-meta">Exported {new Date(shown.exported_at).toLocaleString()}.</p>}
                 </div>
               )}
             </Card>
 
             <aside className="space-y-5">
+              <div id="approval" tabIndex={-1} className="scroll-mt-4 rounded-lg outline-none">
               <Card title="Approval">
                 {shown.status === "approved" ? <p>Approved by {memberName(members, shown.approved_by)} on {shown.approved_at && new Date(shown.approved_at).toLocaleString()}.</p> : <p className="text-slate-700">Not approved yet.</p>}
                 {approver && !stale && !active && (shown.status === "in_review" || shown.status === "needs_changes") && (
                   <div className="mt-3">
                     {shown.status === "needs_changes" && (
-                      <label className="mb-2 flex items-start gap-2"><input type="checkbox" className="mt-1 h-5 w-5" checked={ack} onChange={(e) => setAck(e.target.checked)} /> I have read the review findings and still want to approve.</label>
+                      <label className="mb-2 flex min-h-11 items-start gap-2"><input type="checkbox" className="mt-1 h-5 w-5" checked={ack} onChange={(e) => setAck(e.target.checked)} /> I have read the review findings and still want to approve.</label>
                     )}
                     <Button disabled={failedChecks.length > 0 || (shown.status === "needs_changes" && !ack)} onClick={() => act(() => approveDraft(env, shown.id, me), "Approved.")}>Approve this draft</Button>
                     {failedChecks.length > 0 && <p className="mt-2 text-red-800">Fix the failed automated checks first.</p>}
@@ -150,33 +170,47 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
                 )}
                 {!approver && <p className="mt-2 text-slate-700">Only the owner or backup can approve.</p>}
               </Card>
+              </div>
               {owner && !stale && !active && (
-                <Card title="Regenerate with a note">
+                <Disclosure title="Regenerate with a note" summary="Ask for a different draft" defaultOpen={note.length > 0}>
                   <Label htmlFor="note">Tell the drafter what to change</Label>
                   <Textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} />
                   <Button className="mt-3" variant="secondary" onClick={async () => { if (await act(async () => { const r = await regenerateWithNote(env, shown.id, me, note); return r; }, "Regenerating. Your previous version stays in the history.")) setNote(""); }}>Regenerate</Button>
-                  <p className="mt-2 text-[0.95rem] text-slate-700">Regenerating clears any approval.</p>
-                </Card>
+                  <p className="mt-2 text-meta text-slate-700">Regenerating clears any approval.</p>
+                </Disclosure>
               )}
-              <Card title="Automated checks">
+              <Disclosure title="Automated checks" summary={checksToLook === 0 ? `All ${(shown.auto_checks ?? []).length} passed` : `${checksToLook} to look at`} defaultOpen={checksToLook > 0}>
                 <ul className="space-y-1">
                   {(shown.auto_checks ?? []).map((c) => <li key={c.id}>{c.ok ? <Badge tone="green">pass</Badge> : <Badge tone={c.severity === "fail" ? "red" : "amber"}>{c.severity}</Badge>} {c.label}</li>)}
                 </ul>
-              </Card>
-              <Card title="Second-pass review">
+              </Disclosure>
+              <Disclosure
+                title="Second-pass review"
+                summary={!shown.review ? "No review" : reviewToLook === 0 ? `${shown.review.overall.replace("_", " ")}. All ${shown.review.checks.length} passed` : `${shown.review.overall.replace("_", " ")}. ${reviewToLook} to look at`}
+                defaultOpen={!shown.review || shown.review.overall !== "ready" || reviewToLook > 0}
+              >
                 {!shown.review ? <p>No review.</p> : (
                   <>
                     <p className="mb-2">Overall: <Badge tone={shown.review.overall === "ready" ? "green" : shown.review.overall === "needs_changes" ? "red" : "amber"}>{shown.review.overall.replace("_", " ")}</Badge></p>
                     <ul className="space-y-1">{shown.review.checks.map((c, i) => <li key={i}><Badge tone={c.verdict === "pass" ? "green" : c.verdict === "fail" ? "red" : "amber"}>{c.verdict}</Badge> {c.item.replace(/_/g, " ")}</li>)}</ul>
                   </>
                 )}
-              </Card>
-              <Card title="History">
-                <ul className="space-y-1 text-[0.95rem]">{shown.owner_edits.history.map((h, i) => <li key={i}>{new Date(h.at).toLocaleString()}: {h.kind}{h.by ? ` by ${memberName(members, h.by)}` : ""}{h.note ? ` (${h.note})` : ""}</li>)}</ul>
-              </Card>
+              </Disclosure>
+              <Disclosure title="History" summary={`${shown.owner_edits.history.length} ${shown.owner_edits.history.length === 1 ? "entry" : "entries"}`}>
+                <ul className="space-y-1 text-meta">{shown.owner_edits.history.map((h, i) => <li key={i}>{new Date(h.at).toLocaleString()}: {h.kind}{h.by ? ` by ${memberName(members, h.by)}` : ""}{h.note ? ` (${h.note})` : ""}</li>)}</ul>
+              </Disclosure>
             </aside>
           </div>
         </>
+      )}
+
+      {/* Phone only. Never approves anything itself: it shows where the draft stands and jumps to the approval card,
+          which keeps its own acknowledgement and check rules. Hidden while that card is on screen. */}
+      {canApproveNow && shown && !approvalInView && (
+        <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-slate-300 bg-white px-4 py-3 shadow-[0_-2px_8px_rgba(15,23,42,0.08)] md:hidden">
+          <DraftBadge status={shown.status} />
+          <Button className="whitespace-nowrap" onClick={goToApproval}>Review and approve</Button>
+        </div>
       )}
     </div>
   );

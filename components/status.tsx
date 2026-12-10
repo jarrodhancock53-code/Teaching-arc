@@ -2,8 +2,8 @@
 import { Badge } from "@/components/ui";
 import type { DraftStatus, WeekStatus } from "@/lib/data/types";
 
-const draftTone: Record<DraftStatus, "gray" | "green" | "amber" | "red" | "blue"> = {
-  queued: "gray", generating: "blue", in_review: "amber", needs_changes: "red", approved: "green", stale: "gray", failed: "red",
+const draftTone: Record<DraftStatus, "gray" | "green" | "amber" | "red" | "info"> = {
+  queued: "gray", generating: "info", in_review: "amber", needs_changes: "red", approved: "green", stale: "gray", failed: "red",
 };
 export const draftLabel: Record<DraftStatus, string> = {
   queued: "Queued", generating: "Generating", in_review: "In review", needs_changes: "Needs changes", approved: "Approved", stale: "Out of date", failed: "Failed",

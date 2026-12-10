@@ -110,7 +110,7 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
                       <Label htmlFor={`mr${i}`}>Reference</Label>
                       <Input id={`mr${i}`} disabled={!editable} value={m.ref} onChange={(e) => setMovement(i, { ref: e.target.value })} />
                     </div>
-                    {editable && <Button variant="ghost" small onClick={() => save({ movements: form.movements.filter((_, j) => j !== i) })}>Remove</Button>}
+                    {editable && <Button variant="quiet" small onClick={() => save({ movements: form.movements.filter((_, j) => j !== i) })}>Remove</Button>}
                   </div>
                 </li>
               ))}
@@ -150,7 +150,7 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
               </Button>
             )}
             {!locked && !can.lockWeek(me) && <p className="mt-2 text-slate-700">Only planners and admins can lock a week.</p>}
-            {!locked && <p className="mt-2 text-[0.95rem] text-slate-700">Locking drafts all four tracks from this brief. A person approves every draft.</p>}
+            {!locked && <p className="mt-2 text-meta text-slate-700">Locking drafts all four tracks from this brief. A person approves every draft.</p>}
           </Card>
           {locked && (
             <Card title="Unlock">

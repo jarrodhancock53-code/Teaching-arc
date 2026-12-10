@@ -63,7 +63,7 @@ export default function Glance({ params }: { params: Promise<{ id: string }> }) 
           <Card title="Open flags">
             {g.open_flags.length === 0 ? <p>None.</p> : <ul className="ml-5 list-disc">{g.open_flags.map((f, i) => <li key={i}>{f}</li>)}</ul>}
           </Card>
-          <p className="text-[0.95rem] text-slate-700">Updated {new Date(align!.updated_at).toLocaleString()}. {tracks.length ? <Link href="/arc">Back to the arc</Link> : null}</p>
+          <p className="text-meta text-slate-700">Updated {new Date(align!.updated_at).toLocaleString()}. {tracks.length ? <Link href="/arc">Back to the arc</Link> : null}</p>
         </div>
       )}
     </div>

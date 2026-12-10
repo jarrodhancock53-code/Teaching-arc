@@ -14,7 +14,7 @@ export function Guard({ allowed, children, who }: { allowed: boolean; children: 
 
 export function ReadOnlyNote({ children }: { children: ReactNode }) {
   return (
-    <Notice tone="blue">
+    <Notice tone="info">
       <p>{children}</p>
     </Notice>
   );

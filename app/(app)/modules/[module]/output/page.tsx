@@ -77,7 +77,7 @@ export default function ModuleOutput({ params }: { params: Promise<{ module: str
               ) : (
                 <Textarea aria-label={`Edit ${d.title}`} rows={14} value={d.body_markdown} disabled={run.status === "adopted"} onChange={(e) => editDoc(i, e.target.value)} />
               )}
-              <p className="mt-2 text-[0.95rem] text-slate-700">Export to Google Docs arrives in phase 2; this preview and the markdown download stand in for it.</p>
+              <p className="mt-2 text-meta text-slate-700">Export to Google Docs arrives in phase 2; this preview and the markdown download stand in for it.</p>
             </Card>
           ))}
           {run.status === "generated" && (

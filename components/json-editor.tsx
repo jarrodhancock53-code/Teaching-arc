@@ -39,7 +39,7 @@ export function JsonEditor({ value, onChange, path = [] }: { value: J; onChange:
             <div className="flex-1">
               <JsonEditor value={item} path={[...path, String(i + 1)]} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
             </div>
-            <Button variant="ghost" small aria-label={`Remove ${label(key)} ${i + 1}`} onClick={() => onChange(value.filter((_, j) => j !== i))}>Remove</Button>
+            <Button variant="quiet" small aria-label={`Remove ${label(key)} ${i + 1}`} onClick={() => onChange(value.filter((_, j) => j !== i))}>Remove</Button>
           </div>
         ))}
         <Button

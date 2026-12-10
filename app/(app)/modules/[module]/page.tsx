@@ -97,11 +97,11 @@ export default function Questionnaire({ params }: { params: Promise<{ module: st
                 {def.questions.filter((q) => q.part === p.key).map((q) => (
                   <div key={q.id}>
                     <p className="mb-2 font-medium"><span className="mr-2 text-slate-700">{q.id}</span>{q.text}{q.required ? <span className="ml-2 text-red-800">(required)</span> : <span className="ml-2 font-normal text-slate-700">(optional)</span>}</p>
-                    {q.v1_note && <p className="mb-2 text-[0.95rem] text-slate-700">{q.v1_note}</p>}
-                    {q.note && <p className="mb-2 text-[0.95rem] text-slate-700">{q.note}</p>}
-                    {module === "planning" && q.id === "T4" && <p className="mb-2 text-[0.95rem] text-slate-700">{raiRun ? "Starts from your adopted Responsible AI answers. The Sunday track follows the answer to B3 and cannot be changed here." : "Responsible AI is not adopted yet, so nothing is prefilled."}</p>}
+                    {q.v1_note && <p className="mb-2 text-meta text-slate-700">{q.v1_note}</p>}
+                    {q.note && <p className="mb-2 text-meta text-slate-700">{q.note}</p>}
+                    {module === "planning" && q.id === "T4" && <p className="mb-2 text-meta text-slate-700">{raiRun ? "Starts from your adopted Responsible AI answers. The Sunday track follows the answer to B3 and cannot be changed here." : "Responsible AI is not adopted yet, so nothing is prefilled."}</p>}
                     <QuestionInput q={q} value={answers[q.id]} onChange={(v) => save(q.id, v)} ctx={ctx} />
-                    {isAnswered(q, answers[q.id], answers) && <p className="mt-1 text-[0.95rem] text-green-800">Answered</p>}
+                    {isAnswered(q, answers[q.id], answers) && <p className="mt-1 text-meta text-green-800">Answered</p>}
                   </div>
                 ))}
               </div>
