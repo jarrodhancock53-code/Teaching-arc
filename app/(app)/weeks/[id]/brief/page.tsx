@@ -11,6 +11,7 @@ import { briefProblems, wordCount } from "@/lib/checks/brief";
 import { groupBriefProblems } from "@/components/brief-groups";
 import { weekBriefStatus } from "@/lib/pipeline/transitions";
 import { lockWeek, unlockWeek } from "@/lib/pipeline/pipeline";
+import { generateBrief } from "@/lib/pipeline/brief";
 import { lockDeadline } from "@/lib/data/helpers";
 import type { Movement, Week } from "@/lib/data/types";
 
@@ -26,6 +27,7 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
   const [reason, setReason] = useState("");
   const [msg, setMsg] = useState<{ tone: "red" | "green"; text: string; list?: string[] } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     if (week && !form) {
@@ -59,6 +61,32 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
     sessionStorage.setItem("teaching-arc:just-locked", id);
     router.push(`/weeks/${id}`);
   }
+  // Phone: first in the form, so it is not buried under every field. Desktop: in the sidebar beside the lock gate.
+  const generateCard = editable && can.runArcAI(me) ? (
+    <Card title="Draft the brief">
+      <p className="mb-3 text-slate-700">Proposes the big idea, movements, gospel moment and application from the passage. It fills empty parts only. Anything already written stays.</p>
+      <Button variant="secondary" disabled={busy || generating} onClick={doGenerate}>{generating ? "Generating…" : "Generate brief"}</Button>
+    </Card>
+  ) : null;
+
+  async function doGenerate() {
+    setGenerating(true);
+    setMsg(null);
+    const r = await generateBrief(env, id, me!);
+    setGenerating(false);
+    if (!r.ok) return setMsg({ tone: "red", text: r.error });
+    // Load the fields from what was just saved. The cached week may not have refreshed yet.
+    const saved = await env.store.get("weeks", id);
+    if (saved) {
+      setForm({ passage: saved.passage, working_title: saved.working_title, big_idea: saved.big_idea, movements: saved.movements, gospel_moment: saved.gospel_moment, application: saved.application, hard_question: saved.hard_question, themes: saved.themes, preacher_notes: saved.preacher_notes });
+      setThemesText(saved.themes.join(", "));
+    }
+    setMsg({
+      tone: "green",
+      text: `Filled in: ${r.filled.join(", ")}.${r.kept.length ? ` Left as written: ${r.kept.join(", ")}.` : ""} This is a proposal. Read it, edit it, then lock.`,
+      list: r.flags.length ? r.flags.map((f) => `For the preacher: ${f}`) : undefined,
+    });
+  }
   async function doUnlock() {
     setBusy(true);
     const r = await unlockWeek(env, id, me!, reason);
@@ -80,6 +108,7 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
 
       <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-5">
+          {generateCard && <div className="lg:hidden">{generateCard}</div>}
           <Card title="Passage">
             <Label htmlFor="passage">Key text</Label>
             <Input id="passage" disabled={!editable} value={form.passage} onChange={(e) => save({ passage: e.target.value })} />
@@ -137,6 +166,7 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
         </div>
 
         <aside className="space-y-5">
+          {generateCard && <div className="hidden lg:block">{generateCard}</div>}
           <Card title="Lock gate">
             {locked ? (
               <p>Locked at version {week.version}.</p>
@@ -162,7 +192,7 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
               </div>
             )}
             {!locked && (
-              <Button disabled={!can.lockWeek(me) || problems.length > 0 || busy} onClick={doLock}>
+              <Button disabled={!can.lockWeek(me) || problems.length > 0 || busy || generating} onClick={doLock}>
                 {busy ? "Locking…" : "Lock this week"}
               </Button>
             )}
