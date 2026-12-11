@@ -101,7 +101,7 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
   return (
     <div className={canApproveNow ? "pb-24 md:pb-0" : undefined}>
       <PageTitle
-        sub={<>{fmtDate(week.date)}. Owner: {memberName(members, track.owner_member_id)}. Backup: {memberName(members, track.backup_member_id)}. <Link href={`/weeks/${id}`} className="inline-flex min-h-11 items-center">Week view</Link></>}
+        sub={<>{fmtDate(week.date)}. Owner: {memberName(members, track.owner_member_id)}. Backup: {memberName(members, track.backup_member_id)}. <Link href={`/weeks/${id}`} className="inline-flex min-h-11 items-center print:hidden">Week view</Link></>}
         actions={shown ? <DraftBadge status={shown.status} /> : undefined}
       >
         {track.name}: {week.passage}
@@ -125,7 +125,7 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
 
       {shown && content && (
         <>
-          <div className="mb-6 flex flex-wrap gap-x-5 border-b border-slate-300" role="group" aria-label="View">
+          <div className="mb-6 flex flex-wrap gap-x-5 border-b border-slate-300 print:hidden" role="group" aria-label="View">
             <button type="button" aria-pressed={mode === "read"} className={tab(mode === "read")} onClick={() => setMode("read")}>Read</button>
             {owner && !stale && !active && <button type="button" aria-pressed={mode === "edit"} className={tab(mode === "edit")} onClick={() => { setEdit(JSON.parse(JSON.stringify(content))); setMode("edit"); }}>Edit</button>}
             <button type="button" aria-pressed={mode === "compare"} className={tab(mode === "compare")} onClick={() => setMode("compare")}>Compare with last approved</button>
@@ -167,7 +167,7 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
               )}
             </Card>
 
-            <aside className="space-y-6 lg:sticky lg:top-4 lg:self-start">
+            <aside className="approval-aside space-y-6 lg:sticky lg:top-4 lg:self-start">
               <div id="approval" tabIndex={-1} className="scroll-mt-4 rounded-sm outline-none">
               <Card panel title="Approval">
                 {shown.status === "approved" ? <p>Approved by {memberName(members, shown.approved_by)} on {shown.approved_at && new Date(shown.approved_at).toLocaleString()}.</p> : <p className="text-slate-700">Not approved yet.</p>}
@@ -180,7 +180,7 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
                     {failedChecks.length > 0 && <p className="mt-2 font-semibold text-red-800">Fix the failed automated checks first.</p>}
                   </div>
                 )}
-                {!approver && <p className="mt-2 text-slate-700">Only the owner or backup can approve.</p>}
+                {!approver && <p className="mt-2 text-slate-700 print:hidden">Only the owner or backup can approve.</p>}
               </Card>
               </div>
               <div className="border-b border-slate-300">

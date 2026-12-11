@@ -134,6 +134,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         )}
       </header>
+      <p className="hidden font-serif text-lg font-semibold print:block">{church?.name ?? "Teaching Arc"}</p>
       <main className="mx-auto max-w-6xl px-4 py-6 md:px-6">{children}</main>
     </div>
   );

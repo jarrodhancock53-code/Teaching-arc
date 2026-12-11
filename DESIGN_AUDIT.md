@@ -249,3 +249,7 @@ Direction approved from the style tile (`docs/style-tile/`): warm paper, dark in
 - Track review: the view switch is text tabs; the draft is a leaf in serif; approval is the one raised panel; regenerate, checks, review and history are ruled rows.
 - Contrast: `docs/design-audit/pass5a-contrast.md` lists every text colour pair measured in the production build (2034 text elements, 27 pairs, none under 4.5:1; lowest 5.45:1).
 - Copy: nothing changed. `docs/copy.md` is the export for rewriting.
+
+## Pass 5b, PR 1: printable week at a glance
+
+Print stylesheet (`@media print` at the end of `app/globals.css`) for the Week at a glance screen and the track draft view. Letter, 0.55in margins, serif, ink on white. Hides the header, nav, buttons, tabs, status banners and the sidebar actions; keeps the approval line. Badges get a text symbol per tone (check, cross, ellipsis, info, circle) because their colour dot is a background and does not print. Flags and failed checks stay larger and bold, with a ringed "!" and the full label. A "Print" button on the glance screen calls `window.print()` and nothing else. No lib/, permission or copy changes. Evidence in `docs/design-audit/pass5b-print/` (PDFs and page images).
