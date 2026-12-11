@@ -53,7 +53,7 @@ const tones = {
   info: "font-semibold bg-brand-100 text-brand-700",
 };
 export function Badge({ tone = "gray", children }: { tone?: keyof typeof tones; children: ReactNode }) {
-  return <span className={cx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-meta before:h-2 before:w-2 before:shrink-0 before:rounded-full before:bg-current before:content-['']", tones[tone])}>{children}</span>;
+  return <span data-tone={tone} className={cx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-meta before:h-2 before:w-2 before:shrink-0 before:rounded-full before:bg-current before:content-['']", tones[tone])}>{children}</span>;
 }
 
 const field = "min-h-11 w-full rounded-md border border-slate-500 bg-leaf px-3 py-2 disabled:bg-slate-100 disabled:text-slate-600";

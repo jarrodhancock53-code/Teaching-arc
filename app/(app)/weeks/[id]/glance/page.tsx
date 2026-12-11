@@ -2,7 +2,7 @@
 import { use } from "react";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Card, Loading, Notice, PageTitle } from "@/components/ui";
+import { Badge, Button, Card, Loading, Notice, PageTitle } from "@/components/ui";
 import { DraftBadge, fmtDate } from "@/components/status";
 import { AllApproved, allTracksApproved } from "@/components/success";
 import { currentDrafts, memberName } from "@/lib/data/helpers";
@@ -24,13 +24,13 @@ export default function Glance({ params }: { params: Promise<{ id: string }> }) 
 
   return (
     <div>
-      <PageTitle sub={`${fmtDate(week.date)}. Read-only summary for staff and the worship lead.`}>Week at a glance: {week.passage}</PageTitle>
+      <PageTitle actions={g ? <Button variant="secondary" onClick={() => window.print()}>Print</Button> : undefined} sub={`${fmtDate(week.date)}. Read-only summary for staff and the worship lead.`}>Week at a glance: {week.passage}</PageTitle>
       {week.status !== "locked" && <Notice>This week is not locked, so there are no drafts to summarise yet. The brief so far: {week.big_idea || "no big idea yet"}.</Notice>}
       {week.status === "locked" && !g && <Notice>The alignment check has not finished yet. Check back after the drafts are reviewed.</Notice>}
       {g && (
         <div className="space-y-5">
           {allTracksApproved(live, expected) && <AllApproved count={expected} />}
-          <Card title="Brief">
+          <Card title="Brief" className="break-inside-avoid">
             <p><strong>Passage:</strong> {g.passage}</p>
             <p><strong>Big idea:</strong> {g.big_idea}</p>
             <p><strong>Gospel moment:</strong> {g.gospel_moment}</p>
@@ -41,7 +41,7 @@ export default function Glance({ params }: { params: Promise<{ id: string }> }) 
                 const d = live.find((x) => x.track_id === t.id);
                 const line = g.tracks.find((x) => x.track === t.key);
                 return (
-                  <li key={t.id} className="flex flex-wrap items-start justify-between gap-2">
+                  <li key={t.id} className="break-inside-avoid flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <strong>{t.name}</strong> <span className="text-slate-700">(owner {memberName(members, t.owner_member_id)})</span>
                       <p>{line?.takeaway ?? "No takeaway yet."}</p>
@@ -53,7 +53,7 @@ export default function Glance({ params }: { params: Promise<{ id: string }> }) 
               })}
             </ul>
           </Card>
-          <Card title="Family take-home question"><p>{g.family_question || "No kids track."}</p></Card>
+          <Card title="Family take-home question" className="break-inside-avoid"><p>{g.family_question || "No kids track."}</p></Card>
           {(g.service_notes.reading || g.service_notes.theme || g.service_notes.response) && (
             <Card title="Sunday service notes">
               <ul>
@@ -63,10 +63,10 @@ export default function Glance({ params }: { params: Promise<{ id: string }> }) 
               </ul>
             </Card>
           )}
-          <Card title="Open flags">
+          <Card title="Open flags" className="break-inside-avoid">
             {g.open_flags.length === 0 ? <p>None.</p> : <ul className="ml-5 list-disc">{g.open_flags.map((f, i) => <li key={i}>{f}</li>)}</ul>}
           </Card>
-          <p className="text-meta text-slate-700">Updated {new Date(align!.updated_at).toLocaleString()}. {tracks.length ? <Link href="/arc" className="inline-flex min-h-11 items-center">Back to the arc</Link> : null}</p>
+          <p className="text-meta text-slate-700 print:hidden">Updated {new Date(align!.updated_at).toLocaleString()}. {tracks.length ? <Link href="/arc" className="inline-flex min-h-11 items-center">Back to the arc</Link> : null}</p>
         </div>
       )}
     </div>
