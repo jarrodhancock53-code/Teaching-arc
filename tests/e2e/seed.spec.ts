@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 test("seed: lock Acts 1:12-26 produces four drafts, reviews and an alignment result", async ({ page }) => {
   await page.goto("/arc");
-  await page.getByRole("link", { name: "Acts 1:12-26" }).click();
+  await page.getByRole("link", { name: "Acts 1:12-26" }).first().click();
   await expect(page.getByRole("heading", { name: "Brief: Acts 1:12-26" })).toBeVisible();
   await expect(page.getByText("Meets the brief standard")).toBeVisible();
   await page.getByRole("button", { name: "Lock this week" }).click();
@@ -28,14 +28,14 @@ test("roles: screens are hidden or read-only for the wrong role", async ({ page 
   await expect(page.getByText("You can't open this screen")).toBeVisible();
   await page.goto("/arc");
   await expect(page.getByText("You can look at the arc but not change it")).toBeVisible();
-  await page.getByRole("link", { name: "Acts 1:1-11" }).click(); // read-only goes to the glance
+  await page.getByRole("link", { name: "Acts 1:1-11" }).first().click(); // read-only goes to the glance
   await expect(page.getByRole("heading", { name: /Week at a glance/ })).toBeVisible();
   await actAs(page, "Kids lead Kim");
   await page.goto("/modules/planning");
   await expect(page.getByText("You can't open this screen")).toBeVisible();
   await actAs(page, "Associate Alex");
   await page.goto("/arc");
-  await page.getByRole("link", { name: "Acts 1:12-26" }).click();
+  await page.getByRole("link", { name: "Acts 1:12-26" }).first().click();
   await expect(page.getByRole("button", { name: "Lock this week" })).toBeEnabled();
 });
 

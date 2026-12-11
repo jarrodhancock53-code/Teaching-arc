@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 test("success 1: after Lock the week view says four drafts are being prepared", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/arc");
-  await page.getByRole("link", { name: /Acts 1:12-26/ }).click();
+  await page.getByRole("link", { name: /Acts 1:12-26/ }).first().click();
   await page.getByRole("button", { name: "Lock this week" }).click();
   await expect(page).toHaveURL(/\/weeks\/[^/]+$/);
   await expect(page.getByText(/Four drafts are (being prepared|ready for review)/)).toBeVisible();
