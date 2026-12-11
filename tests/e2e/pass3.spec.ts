@@ -47,13 +47,13 @@ test("Modules: the adopted output page shows a calm completion note", async ({ p
 
 test("Brief: the ready-to-lock checklist matches the standard", async ({ page }) => {
   await page.goto("/arc");
-  await page.getByRole("link", { name: /Acts 1:12-26/ }).first().click();
+  await page.getByRole("link", { name: /Acts 1:12-26/ }).click();
   const list = page.getByRole("list", { name: "Ready to lock checklist" });
   await expect(page.getByText("Meets the brief standard")).toBeVisible();
   await expect(list.getByRole("listitem")).toHaveCount(5);
   await expect(list.getByText("needs attention")).toHaveCount(0);
   await page.goto("/arc");
-  await page.getByRole("link", { name: /Acts 2:1-13/ }).first().click();
+  await page.getByRole("link", { name: /Acts 2:1-13/ }).click();
   await expect(page.getByText(/still need attention/)).toBeVisible();
   await expect(list.getByText("Big idea: needs attention").or(list.getByText("needs attention").first())).toBeVisible();
   await expect(page.getByRole("button", { name: "Lock this week" })).toBeDisabled();

@@ -260,3 +260,7 @@ Print stylesheet (`@media print` at the end of `app/globals.css`) for the Week a
 ## Pass 5c: year strip review fixes
 
 `components/year-strip.tsx` now has eight states, each a word, a symbol and a border pattern: No passage yet (dashed, ○), No brief yet (dotted, ◔), Brief ready (◑), Locked (■), Drafting (queued or generating; ✎), In review (all written, waiting for approval; double border, ◉), Needs attention (any draft needs changes or failed; thick red border, "!"), Approved (✓). Needs attention outranks Drafting, which outranks In review. Phone rows have scroll padding so the first cell lines up with the heading after a snap. Cells widened to 9rem so "Needs attention" fits. Contrast of every state pair: lowest 6.77:1; non-text borders 3.4:1 or more. Screenshots in `docs/design-audit/pass5c-strip-fixes/`.
+
+## Pass 5d: year strip moves to its own page
+
+The year strip is now at `/arc/year` ("The year"), linked from the Arc board with "See the whole year" and back with "Back to the Arc board". The Arc board is the column view again, as before Pass 5b. The strip component is unchanged. The six e2e selectors that took `.first()` only because the passage was shown twice on `/arc` are back to their originals. Screenshots in `docs/design-audit/pass5d/`.
