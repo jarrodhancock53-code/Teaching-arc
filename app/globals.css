@@ -66,3 +66,38 @@
   :focus-visible { outline: 3px solid var(--color-brand-700); outline-offset: 2px; }
   input[type="checkbox"], input[type="radio"] { accent-color: var(--color-brand-700); }
 }
+
+/* Print: one or two letter pages. Serif, ink on white, no chrome. Status stays in words and a symbol, never colour alone.
+   Unlayered on purpose, so it wins over the utility classes. */
+@page { size: letter; margin: 0.55in; }
+@media print {
+  html { font-size: 12pt; scroll-padding-top: 0; }
+  body { background: #fff !important; color: #000 !important; font-family: var(--font-serif); line-height: 1.4; }
+  * { background: transparent !important; box-shadow: none !important; color: #000 !important; border-color: #000 !important; }
+  header, nav, button, [role="status"], [aria-live], .approval-aside > :not(#approval), #approval label, #approval .mt-3 { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  a { text-decoration: none !important; }
+  h1 { font-size: 20pt !important; }
+  h2, h3 { break-after: avoid; }
+  section, aside, li { break-inside: avoid; }
+  /* A track draft is a long document: it may flow across pages. Single lines and findings still stay whole. */
+  section.rounded-lg, .approval-aside, article { break-inside: auto; }
+  article { font-size: 11pt !important; line-height: 1.35 !important; }
+  article p { margin-top: 0.15rem !important; margin-bottom: 0.15rem !important; orphans: 3; widows: 3; }
+  article h3 { margin-top: 0.7rem !important; padding-top: 0.4rem !important; font-size: 13pt !important; }
+  article h2 { font-size: 15pt !important; }
+  section.rounded-lg { border: 0 !important; padding: 0 !important; }
+  section, [role="note"] { border-color: #666 !important; }
+  .rounded-lg { border: 1px solid #666 !important; border-radius: 0 !important; padding: 0.5rem 0.75rem !important; }
+  [role="note"] { border-top-width: 2px !important; border-bottom-width: 2px !important; }
+  /* A flag that needs a leader decision stays louder than body text on paper too: larger, bold, a ringed "!" and the full label. */
+  [role="note"] > p:first-child { font-size: 14pt !important; font-weight: 700 !important; }
+  [role="note"] > p:first-child > span[aria-hidden] { border: 2px solid #000; border-radius: 9999px !important; }
+  /* Badges: the dot is a background and would vanish, so each tone gets a text symbol. */
+  [data-tone] { border: 1px solid #000; border-radius: 0.25rem !important; padding: 0 0.35rem !important; font-weight: 700; }
+  [data-tone]::before { content: "\25CB"; width: auto !important; height: auto !important; border-radius: 0 !important; }
+  [data-tone="green"]::before { content: "\2713"; }
+  [data-tone="red"]::before { content: "\2715"; }
+  [data-tone="amber"]::before { content: "\2026"; }
+  [data-tone="info"]::before { content: "\2139"; }
+}
