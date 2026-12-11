@@ -249,3 +249,7 @@ Direction approved from the style tile (`docs/style-tile/`): warm paper, dark in
 - Track review: the view switch is text tabs; the draft is a leaf in serif; approval is the one raised panel; regenerate, checks, review and history are ruled rows.
 - Contrast: `docs/design-audit/pass5a-contrast.md` lists every text colour pair measured in the production build (2034 text elements, 27 pairs, none under 4.5:1; lowest 5.45:1).
 - Copy: nothing changed. `docs/copy.md` is the export for rewriting.
+
+## Pass 5b, PR 2: year strip on the Arc board
+
+New `components/year-strip.tsx`, placed above the existing block list on `/arc`. Every Sunday of the year, grouped by block; each cell is a link carrying the date, the passage and the state. State is a word, a symbol and a border/fill pattern: Not planned (dashed, empty circle), Brief ready (half circle), Locked (solid square), Drafting (pencil), Approved (check). A key sits above the strip. Phone: one horizontally scrolling row per block, with the next cell peeking so the scroll is visible. Desktop: each block's row wraps. No lib/, permission or rule changes; same data as the list below. Sundays outside the arc stay in their existing card, not in the strip. Four existing e2e selectors that clicked a passage link by name now take `.first()`, because the passage appears in the strip and in the list; ids unchanged.
