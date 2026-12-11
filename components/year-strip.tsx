@@ -67,7 +67,7 @@ export function YearStrip({ blocks, weeks, drafts, planner }: { blocks: Block[];
                         className={cx("flex min-h-[4.5rem] flex-col justify-between rounded-sm px-2 py-1.5 no-underline hover:brightness-95", STATE[s].cell)}
                       >
                         <span className="text-meta">{fmtDateShort(date)}</span>
-                        <span className="font-serif text-[0.95rem] font-semibold leading-tight">{w?.passage ?? "—"}</span>
+                        <span className="font-serif text-[0.95rem] font-semibold leading-tight">{w?.passage || "—"}</span>
                         <span className="flex items-start gap-1 text-meta font-semibold"><span aria-hidden="true">{STATE[s].mark}</span>{STATE[s].word}</span>
                       </Link>
                     </li>
