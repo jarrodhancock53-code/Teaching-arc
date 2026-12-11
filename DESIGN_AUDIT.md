@@ -256,3 +256,7 @@ New `components/year-strip.tsx`, placed above the existing block list on `/arc`.
 ## Pass 5b, PR 1: printable week at a glance
 
 Print stylesheet (`@media print` at the end of `app/globals.css`) for the Week at a glance screen and the track draft view. Letter, 0.55in margins, serif, ink on white. Hides the header, nav, buttons, tabs, status banners and the sidebar actions; keeps the approval line. Badges get a text symbol per tone (check, cross, ellipsis, info, circle) because their colour dot is a background and does not print. Flags and failed checks stay larger and bold, with a ringed "!" and the full label. A "Print" button on the glance screen calls `window.print()` and nothing else. No lib/, permission or copy changes. Evidence in `docs/design-audit/pass5b-print/` (PDFs and page images).
+
+## Pass 5c: year strip review fixes
+
+`components/year-strip.tsx` now has eight states, each a word, a symbol and a border pattern: No passage yet (dashed, ○), No brief yet (dotted, ◔), Brief ready (◑), Locked (■), Drafting (queued or generating; ✎), In review (all written, waiting for approval; double border, ◉), Needs attention (any draft needs changes or failed; thick red border, "!"), Approved (✓). Needs attention outranks Drafting, which outranks In review. Phone rows have scroll padding so the first cell lines up with the heading after a snap. Cells widened to 9rem so "Needs attention" fits. Contrast of every state pair: lowest 6.77:1; non-text borders 3.4:1 or more. Screenshots in `docs/design-audit/pass5c-strip-fixes/`.
