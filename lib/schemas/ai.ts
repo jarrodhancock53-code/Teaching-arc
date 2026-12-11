@@ -116,6 +116,15 @@ export const arcDraftSchema = z.object({
   block_summary: str,
 });
 
+export const briefGenerateSchema = z.object({
+  passage: str,
+  big_idea: str,
+  movements: z.array(z.object({ claim: str, ref: str })),
+  gospel_moment: str,
+  application: str,
+  flags: strs,
+});
+
 export const coverageSchema = z.object({
   scope: z.enum(["block", "arc"]),
   findings: z.array(
@@ -173,6 +182,7 @@ export const evalJudgeSchema = z.object({
 
 export const AI_KINDS = [
   "arc_draft",
+  "brief_generate",
   "coverage_check",
   "transcript_extract",
   "module_generate",
@@ -188,6 +198,7 @@ export type AiKind = (typeof AI_KINDS)[number];
 
 export const SCHEMAS: Record<AiKind, z.ZodType> = {
   arc_draft: arcDraftSchema,
+  brief_generate: briefGenerateSchema,
   coverage_check: coverageSchema,
   transcript_extract: transcriptSchema,
   module_generate: moduleGenerateSchema,
@@ -202,6 +213,7 @@ export const SCHEMAS: Record<AiKind, z.ZodType> = {
 
 export const PROMPT_FILES: Record<AiKind, string> = {
   arc_draft: "arc_draft.txt",
+  brief_generate: "brief_generate.txt",
   coverage_check: "coverage_check.txt",
   transcript_extract: "transcript_extractor.txt",
   module_generate: "profile_policy_generator.txt",
@@ -224,6 +236,7 @@ export type TrackContent = SundayDraft | KidsDraft | StudentsDraft | GroupsDraft
 export type ReviewResult = z.infer<typeof reviewSchema>;
 export type AlignmentResult = z.infer<typeof alignmentSchema>;
 export type ArcDraftResult = z.infer<typeof arcDraftSchema>;
+export type BriefGenerateResult = z.infer<typeof briefGenerateSchema>;
 export type CoverageResult = z.infer<typeof coverageSchema>;
 export type TranscriptResult = z.infer<typeof transcriptSchema>;
 export type ModuleGenerateResult = z.infer<typeof moduleGenerateSchema>;

@@ -268,6 +268,27 @@ function arcDraftMock(input: Obj): Obj {
   };
 }
 
+/** Mock brief: built from the week's own passage and candidates, labelled [MOCK], and valid against the brief standard. */
+function briefMock(input: Obj): Obj {
+  const week = (input.week ?? {}) as Obj;
+  const passage = String(week.passage ?? "");
+  const r = parseReference(passage);
+  const first = r ? formatRef({ ...r, endChapter: r.startChapter, endVerse: r.startVerse }) : passage;
+  const last = r ? formatRef({ ...r, startChapter: r.endChapter, startVerse: r.endVerse }) : passage;
+  const cands: string[] = Array.isArray(week.big_idea_candidates) ? week.big_idea_candidates : [];
+  return {
+    passage,
+    big_idea: `[MOCK] ${cands[0] ?? `A claim drawn from ${passage}.`}`.split(/\s+/).slice(0, 25).join(" "),
+    movements: [
+      { claim: `[MOCK] How ${passage} begins.`, ref: first },
+      { claim: `[MOCK] Where ${passage} lands.`, ref: last },
+    ],
+    gospel_moment: "[MOCK] Where this text points to Jesus' death, resurrection, reign or return.",
+    application: "[MOCK] One concrete step a listener can take this week.",
+    flags: ["Mock mode: this brief was built from the passage, not by the model."],
+  };
+}
+
 function coverageMock(input: Obj): Obj {
   const weeks: Obj[] = Array.isArray(input.weeks) ? input.weeks : [];
   const lead = Number(input.lock_lead_weeks ?? 4);
@@ -433,6 +454,8 @@ export function buildMock(kind: AiKind, input: Record<string, unknown>): unknown
       return alignmentMock(input);
     case "arc_draft":
       return arcDraftMock(input);
+    case "brief_generate":
+      return briefMock(input);
     case "coverage_check":
       return coverageMock(input);
     case "transcript_extract":
