@@ -64,7 +64,7 @@ export default function Settings() {
         <Disclosure title="Tracks and owners" defaultOpen summary={`${tracks.filter((t) => t.enabled).length} of ${tracks.length} tracks on`}>
           <div className="space-y-4">
             {tracks.map((t) => (
-              <div key={t.id} className="rounded-md border border-slate-300 p-3">
+              <div key={t.id} className="border-t border-slate-300 pt-4">
                 <div className="mb-2 flex items-center gap-3">
                   <strong>{t.name}</strong>
                   {!t.generates && <Badge>coming soon</Badge>}

@@ -66,11 +66,11 @@ export default function ModuleOutput({ params }: { params: Promise<{ module: str
       {run && out && (run.status === "generated" || run.status === "adopted") && (
         <div className="space-y-5">
           {run.status === "adopted" && (
-            <section aria-label="Adopted" className="rounded-lg border border-green-700 bg-green-50 p-4 md:p-5">
+            <section aria-label="Adopted" className="border-y border-green-700 py-4">
               <h2 className="text-lg font-semibold text-green-900">Adopted {run.adopted_at && new Date(run.adopted_at).toLocaleDateString()}</h2>
               <p className="mt-1 text-slate-900">These settings are in use. The documents below are your record of what was agreed.</p>
               <p className="mt-2">
-                {module === "responsible_ai" ? <>Next: <Link href="/modules/planning" className="font-medium">plan the teaching year</Link>.</> : <>Next: <Link href="/arc" className="font-medium">open the Arc board</Link>.</>}
+                {module === "responsible_ai" ? <>Next: <Link href="/modules/planning" className="inline-flex min-h-11 items-center font-medium">plan the teaching year</Link>.</> : <>Next: <Link href="/arc" className="inline-flex min-h-11 items-center font-medium">open the Arc board</Link>.</>}
               </p>
             </section>
           )}

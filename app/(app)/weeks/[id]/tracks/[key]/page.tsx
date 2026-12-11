@@ -2,7 +2,7 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp, useQuery } from "@/lib/data/provider";
-import { Badge, Button, Card, Disclosure, Label, Loading, Notice, PageTitle, Textarea } from "@/components/ui";
+import { Badge, Button, Card, Disclosure, Label, Loading, Notice, PageTitle, Textarea, cx } from "@/components/ui";
 import { DraftBadge, fmtDate } from "@/components/status";
 import { DraftView } from "@/components/draft-view";
 import { JsonEditor } from "@/components/json-editor";
@@ -17,6 +17,9 @@ import { AllApproved, allTracksApproved } from "@/components/success";
 import { memberName } from "@/lib/data/helpers";
 import type { TrackContent } from "@/lib/schemas/ai";
 import type { Draft } from "@/lib/data/types";
+
+// The view switch is a row of text tabs, not four buttons: the selected one is underlined.
+const tab = (on: boolean) => cx("-mb-px inline-flex min-h-11 min-w-11 items-center justify-center border-b-2 px-0.5 font-medium hover:text-brand-700", on ? "border-brand-700 font-semibold text-slate-900" : "border-transparent text-slate-700");
 
 export default function TrackReview({ params }: { params: Promise<{ id: string; key: string }> }) {
   const { id, key } = use(params);
@@ -98,7 +101,7 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
   return (
     <div className={canApproveNow ? "pb-24 md:pb-0" : undefined}>
       <PageTitle
-        sub={<>{fmtDate(week.date)}. Owner: {memberName(members, track.owner_member_id)}. Backup: {memberName(members, track.backup_member_id)}. <Link href={`/weeks/${id}`}>Week view</Link></>}
+        sub={<>{fmtDate(week.date)}. Owner: {memberName(members, track.owner_member_id)}. Backup: {memberName(members, track.backup_member_id)}. <Link href={`/weeks/${id}`} className="inline-flex min-h-11 items-center">Week view</Link></>}
         actions={shown ? <DraftBadge status={shown.status} /> : undefined}
       >
         {track.name}: {week.passage}
@@ -122,15 +125,15 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
 
       {shown && content && (
         <>
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <Button variant={mode === "read" ? "primary" : "secondary"} small onClick={() => setMode("read")}>Read</Button>
-            {owner && !stale && !active && <Button variant={mode === "edit" ? "primary" : "secondary"} small onClick={() => { setEdit(JSON.parse(JSON.stringify(content))); setMode("edit"); }}>Edit</Button>}
-            <Button variant={mode === "compare" ? "primary" : "secondary"} small onClick={() => setMode("compare")}>Compare with last approved</Button>
-            {shown.status === "approved" && can.exportTrack(me, track) && <Button variant={mode === "export" ? "primary" : "secondary"} small onClick={() => setMode("export")}>Export</Button>}
+          <div className="mb-6 flex flex-wrap gap-x-5 border-b border-slate-300" role="group" aria-label="View">
+            <button type="button" aria-pressed={mode === "read"} className={tab(mode === "read")} onClick={() => setMode("read")}>Read</button>
+            {owner && !stale && !active && <button type="button" aria-pressed={mode === "edit"} className={tab(mode === "edit")} onClick={() => { setEdit(JSON.parse(JSON.stringify(content))); setMode("edit"); }}>Edit</button>}
+            <button type="button" aria-pressed={mode === "compare"} className={tab(mode === "compare")} onClick={() => setMode("compare")}>Compare with last approved</button>
+            {shown.status === "approved" && can.exportTrack(me, track) && <button type="button" aria-pressed={mode === "export"} className={tab(mode === "export")} onClick={() => setMode("export")}>Export</button>}
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
-            <Card>
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <Card object className="lg:px-9 lg:py-8">
               {mode === "read" && <DraftView content={content} review={shown.review} checks={shown.auto_checks} />}
               {mode === "edit" && edit && (
                 <div>
@@ -157,16 +160,16 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
               {mode === "export" && (
                 <div>
                   <p className="mb-2 text-slate-700">Preview of the Google Doc <strong>{name}</strong>. Google export arrives in phase 2; for now you can download this as markdown.</p>
-                  <div className="rounded border border-slate-300 bg-white p-4" dangerouslySetInnerHTML={{ __html: markdownToHtml(md) }} />
+                  <div className="rounded border border-slate-300 bg-leaf p-4" dangerouslySetInnerHTML={{ __html: markdownToHtml(md) }} />
                   <Button className="mt-3" onClick={download}>Download markdown</Button>
                   {shown.exported_at && <p className="mt-2 text-meta">Exported {new Date(shown.exported_at).toLocaleString()}.</p>}
                 </div>
               )}
             </Card>
 
-            <aside className="space-y-5">
-              <div id="approval" tabIndex={-1} className="scroll-mt-4 rounded-lg outline-none">
-              <Card title="Approval">
+            <aside className="space-y-6 lg:sticky lg:top-4 lg:self-start">
+              <div id="approval" tabIndex={-1} className="scroll-mt-4 rounded-sm outline-none">
+              <Card panel title="Approval">
                 {shown.status === "approved" ? <p>Approved by {memberName(members, shown.approved_by)} on {shown.approved_at && new Date(shown.approved_at).toLocaleString()}.</p> : <p className="text-slate-700">Not approved yet.</p>}
                 {approver && !stale && !active && (shown.status === "in_review" || shown.status === "needs_changes") && (
                   <div className="mt-3">
@@ -174,12 +177,13 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
                       <label className="mb-2 flex min-h-11 items-start gap-2"><input type="checkbox" className="mt-1 h-5 w-5" checked={ack} onChange={(e) => setAck(e.target.checked)} /> I have read the review findings and still want to approve.</label>
                     )}
                     <Button disabled={failedChecks.length > 0 || (shown.status === "needs_changes" && !ack)} onClick={() => act(() => approveDraft(env, shown.id, me), "Approved.")}>Approve this draft</Button>
-                    {failedChecks.length > 0 && <p className="mt-2 text-red-800">Fix the failed automated checks first.</p>}
+                    {failedChecks.length > 0 && <p className="mt-2 font-semibold text-red-800">Fix the failed automated checks first.</p>}
                   </div>
                 )}
                 {!approver && <p className="mt-2 text-slate-700">Only the owner or backup can approve.</p>}
               </Card>
               </div>
+              <div className="border-b border-slate-300">
               {owner && !stale && !active && (
                 <Disclosure title="Regenerate with a note" summary="Ask for a different draft" defaultOpen={note.length > 0}>
                   <Label htmlFor="note">Tell the drafter what to change</Label>
@@ -189,8 +193,12 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
                 </Disclosure>
               )}
               <Disclosure title="Automated checks" summary={checksToLook === 0 ? `All ${(shown.auto_checks ?? []).length} passed` : `${checksToLook} to look at`} defaultOpen={checksToLook > 0}>
-                <ul className="space-y-1">
-                  {(shown.auto_checks ?? []).map((c) => <li key={c.id}>{c.ok ? <Badge tone="green">pass</Badge> : <Badge tone={c.severity === "fail" ? "red" : "amber"}>{c.severity}</Badge>} {c.label}</li>)}
+                <ul className="space-y-1.5">
+                  {(shown.auto_checks ?? []).map((c) => (
+                    <li key={c.id} className={c.ok ? undefined : cx("border-y-2 px-2 py-1.5 font-bold", c.severity === "fail" ? "border-red-800 bg-red-50 text-red-800" : "border-amber-700 bg-amber-50 text-amber-900")}>
+                      {c.ok ? <Badge tone="green">pass</Badge> : <Badge tone={c.severity === "fail" ? "red" : "amber"}>{c.severity}</Badge>} {c.label}
+                    </li>
+                  ))}
                 </ul>
               </Disclosure>
               <Disclosure
@@ -201,13 +209,14 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
                 {!shown.review ? <p>No review.</p> : (
                   <>
                     <p className="mb-2">Overall: <Badge tone={shown.review.overall === "ready" ? "green" : shown.review.overall === "needs_changes" ? "red" : "amber"}>{shown.review.overall.replace("_", " ")}</Badge></p>
-                    <ul className="space-y-1">{shown.review.checks.map((c, i) => <li key={i}><Badge tone={c.verdict === "pass" ? "green" : c.verdict === "fail" ? "red" : "amber"}>{c.verdict}</Badge> {c.item.replace(/_/g, " ")}</li>)}</ul>
+                    <ul className="space-y-1.5">{shown.review.checks.map((c, i) => <li key={i} className={c.verdict === "pass" ? undefined : cx("border-y-2 px-2 py-1.5 font-bold", c.verdict === "fail" ? "border-red-800 bg-red-50 text-red-800" : "border-amber-700 bg-amber-50 text-amber-900")}><Badge tone={c.verdict === "pass" ? "green" : c.verdict === "fail" ? "red" : "amber"}>{c.verdict}</Badge> {c.item.replace(/_/g, " ")}</li>)}</ul>
                   </>
                 )}
               </Disclosure>
               <Disclosure title="History" summary={`${shown.owner_edits.history.length} ${shown.owner_edits.history.length === 1 ? "entry" : "entries"}`}>
                 <ul className="space-y-1 text-meta">{shown.owner_edits.history.map((h, i) => <li key={i}>{new Date(h.at).toLocaleString()}: {h.kind}{h.by ? ` by ${memberName(members, h.by)}` : ""}{h.note ? ` (${h.note})` : ""}</li>)}</ul>
               </Disclosure>
+              </div>
             </aside>
           </div>
         </>
@@ -216,7 +225,7 @@ export default function TrackReview({ params }: { params: Promise<{ id: string; 
       {/* Phone only. Never approves anything itself: it shows where the draft stands and jumps to the approval card,
           which keeps its own acknowledgement and check rules. Hidden while that card is on screen. */}
       {canApproveNow && shown && !approvalInView && (
-        <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-slate-300 bg-white px-4 py-3 shadow-[0_-2px_8px_rgba(15,23,42,0.08)] md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-slate-500 bg-paper px-4 py-3 shadow-[0_-2px_8px_rgba(35,31,27,0.08)] md:hidden">
           <DraftBadge status={shown.status} />
           <Button className="whitespace-nowrap" onClick={goToApproval}>Review and approve</Button>
         </div>

@@ -71,19 +71,19 @@ export default function Questionnaire({ params }: { params: Promise<{ module: st
         <Card title={run ? "This module is adopted" : "Start this module"}>
           {run && <p className="mb-3">Adopted {run.adopted_at && new Date(run.adopted_at).toLocaleDateString()}. Your settings are in use. You can read the documents, or start a new run; a new run replaces the adopted settings only when you adopt it.</p>}
           {run && (
-            <div className="mb-4 rounded-md border-l-4 border-brand-700 bg-brand-50 px-4 py-3">
+            <div className="mb-4 border-y border-brand-700/60 py-3">
               <p className="text-meta font-medium text-slate-700">Next step</p>
               {module === "responsible_ai" && !planRun ? (
-                <p>Plan the teaching year. <Link href="/modules/planning" className="font-medium">Open Planning the Teaching Year</Link>.</p>
+                <p>Plan the teaching year. <Link href="/modules/planning" className="inline-flex min-h-11 items-center font-medium">Open Planning the Teaching Year</Link>.</p>
               ) : (
-                <p>Your plan is in place. <Link href="/arc" className="font-medium">Open the Arc board</Link>.</p>
+                <p>Your plan is in place. <Link href="/arc" className="inline-flex min-h-11 items-center font-medium">Open the Arc board</Link>.</p>
               )}
             </div>
           )}
           <div className="flex flex-wrap items-center gap-3">
             {run ? <Link href={`/modules/${module}/output`} className="inline-flex min-h-11 items-center rounded-md bg-brand-700 px-4 font-medium text-white no-underline hover:bg-brand-800">View adopted documents</Link> : null}
             <Button variant={run ? "secondary" : "primary"} onClick={start}>Answer the questions</Button>
-            <Link href={`/modules/${module}/transcript`} className="inline-flex min-h-11 items-center rounded-md border border-slate-500 bg-white px-4 no-underline hover:bg-slate-50">Use a meeting transcript</Link>
+            <Link href={`/modules/${module}/transcript`} className="inline-flex min-h-11 items-center rounded-md border border-slate-500 bg-transparent px-4 no-underline hover:bg-slate-50">Use a meeting transcript</Link>
           </div>
         </Card>
       ) : run.status === "confirmed" || run.status === "generated" ? (
@@ -94,7 +94,7 @@ export default function Questionnaire({ params }: { params: Promise<{ module: st
         <div className="space-y-5">
           {run.status === "extracted" && <Notice>These answers came from a transcript review that is not confirmed yet. <Link href={`/modules/${module}/transcript`}>Continue the review</Link>.</Notice>}
           {/* Stays in view while scrolling a long form: how far along, and where to go next. */}
-          <div className="sticky top-0 z-10 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md border border-slate-300 bg-white px-4 py-2 shadow-sm" role="status">
+          <div className="sticky top-0 z-10 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-y border-slate-500 bg-paper px-1 py-2" role="status">
             <span className="font-medium">{requiredTotal - missing.length} of {requiredTotal} required answered</span>
             {missing.length > 0 ? (
               <a href={`#q-${missing[0].id}`} className="inline-flex min-h-11 items-center text-meta">Next: {missing[0].id}</a>

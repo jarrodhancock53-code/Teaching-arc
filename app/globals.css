@@ -1,18 +1,56 @@
 @import "tailwindcss";
 
-/* Design tokens (design-pass-1). One calm primary plus slate neutrals; everything else derives from these.
-   Spacing is Tailwind's 4px base. Type: root 17px; title 1.5rem, section 1.125rem, body 1rem, meta 0.9375rem.
-   Radius is 8px for cards and controls. Elevation is a 1px border; shadows only on floating panels. */
+/* Design tokens (Pass 5, "warm and editorial"). Warm paper, dark ink, one ink-blue accent. Status colours keep their meaning
+   (green approved, ochre waiting, brick needs attention) and every text pair is 6.5:1 or better.
+   Existing utility classes keep their names: the slate scale is now warm neutrals, brand is the ink blue,
+   green/amber/red are the muted status hues. Spacing is Tailwind's 4px base. Root 17px; meta 0.9375rem. */
 @theme {
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-300: #5eead4;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-brand-900: #134e4a;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.5rem;
+  --font-sans: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
+
+  --color-paper: #f6f1e7;
+  --color-leaf: #fffcf5;
+
+  --color-slate-50: #f6f1e7;
+  --color-slate-100: #efe8da;
+  --color-slate-200: #e9e1d2;
+  --color-slate-300: #ddd2bf;
+  --color-slate-400: #bfb197;
+  --color-slate-500: #8f8164;
+  --color-slate-600: #6b6053;
+  --color-slate-700: #5a5147;
+  --color-slate-800: #3a342d;
+  --color-slate-900: #231f1b;
+
+  --color-brand-50: #e4ecf3;
+  --color-brand-100: #dfe9f1;
+  --color-brand-300: #8fb0cb;
+  --color-brand-600: #2c6590;
+  --color-brand-700: #1e4b73;
+  --color-brand-800: #163a5a;
+  --color-brand-900: #102b44;
+
+  --color-green-50: #eef4e8;
+  --color-green-100: #e3eddc;
+  --color-green-700: #3f7a4e;
+  --color-green-800: #24592f;
+  --color-green-900: #1a4223;
+
+  --color-amber-50: #fbf3dc;
+  --color-amber-100: #f6e7bf;
+  --color-amber-300: #e0be5e;
+  --color-amber-700: #9a6a10;
+  --color-amber-800: #7a5200;
+  --color-amber-900: #6b4700;
+
+  --color-red-50: #fbeeea;
+  --color-red-100: #f5ddd6;
+  --color-red-700: #a33a2a;
+  --color-red-800: #8c2a1c;
+  --color-red-900: #7a2418;
+
+  --radius-md: 0.375rem;
+  --radius-lg: 0.25rem;
   --text-meta: 0.9375rem;
   --text-meta--line-height: 1.5;
 }
@@ -20,10 +58,11 @@
 /* Base rules sit in a layer so utility classes such as no-underline can override them. */
 @layer base {
   html { font-size: 17px; scroll-padding-top: 4rem; }
-  body { @apply bg-slate-50 text-slate-900 antialiased; line-height: 1.55; }
-  /* Links: teal and underlined in running text. Nav items, list titles and row actions opt out with no-underline. */
-  a { @apply text-brand-800 underline decoration-brand-300 underline-offset-2; }
-  a:hover { @apply decoration-brand-800; }
+  body { @apply bg-paper font-sans text-slate-900 antialiased; line-height: 1.55; }
+  h1, h2, h3 { font-family: var(--font-serif); font-optical-sizing: auto; }
+  /* Links: ink blue and underlined in running text. Nav items, list titles and row actions opt out with no-underline. */
+  a { @apply text-brand-700 underline decoration-brand-300 underline-offset-[3px]; }
+  a:hover { @apply decoration-brand-700; }
   :focus-visible { outline: 3px solid var(--color-brand-700); outline-offset: 2px; }
   input[type="checkbox"], input[type="radio"] { accent-color: var(--color-brand-700); }
 }

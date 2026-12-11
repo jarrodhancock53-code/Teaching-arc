@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const PRIMARY = "rgb(15, 118, 110)"; // brand-700
+const PRIMARY = "rgb(30, 75, 115)"; // brand-700, the ink-blue accent
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");

@@ -13,7 +13,7 @@ export default function LoginPage() {
   }
   return (
     <main className="mx-auto mt-8 max-w-md px-4 md:mt-24 md:px-0">
-     <div className="rounded-lg border border-slate-300 bg-white p-5 md:p-8">
+     <div className="rounded-lg border border-slate-300 bg-leaf p-5 md:p-8">
       <h1 className="text-xl font-semibold md:text-2xl">Teaching Arc</h1>
       <p className="mt-2 text-slate-700">This is a prototype. Enter the site password to continue.</p>
       <form onSubmit={submit} className="mt-6 space-y-4">

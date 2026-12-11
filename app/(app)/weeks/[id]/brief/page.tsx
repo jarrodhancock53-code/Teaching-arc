@@ -106,7 +106,7 @@ export default function BriefEditor({ params }: { params: Promise<{ id: string }
             <p className="mb-3 text-slate-700">2 to 4 movements. Each has a claim and a reference inside the passage.</p>
             <ol className="space-y-3">
               {form.movements.map((m, i) => (
-                <li key={i} className="rounded-md border border-slate-300 p-3">
+                <li key={i} className="border-t border-slate-300 pt-3">
                   <Label htmlFor={`mc${i}`}>Movement {i + 1} claim</Label>
                   <Textarea id={`mc${i}`} disabled={!editable} rows={2} value={m.claim} onChange={(e) => setMovement(i, { claim: e.target.value })} />
                   <div className="mt-2 flex items-end gap-3">

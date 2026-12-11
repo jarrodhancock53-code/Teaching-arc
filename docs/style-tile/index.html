@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teaching Arc: Pass 5 style tile</title><link rel="stylesheet" href="tile.css">
+<style>
+.wrap{max-width:64rem;margin:0 auto;padding:2rem 1rem 4rem} h2.sec{font:600 1.5rem/1.2 var(--serif);margin:3rem 0 .4rem;padding-top:1.25rem;border-top:1px solid var(--rule)}
+.sw{display:inline-flex;align-items:center;justify-content:center;width:3rem;height:2rem;border-radius:4px;border:1px solid var(--rule);font:600 .95rem var(--sans)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.75rem} .chip{border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--leaf)} .chip i{display:block;height:3.5rem} .chip b{display:block;padding:.4rem .6rem 0;font-size:.9375rem} .chip span{display:block;padding:0 .6rem .5rem;color:var(--ink-soft);font-size:.875rem}
+table{border-collapse:collapse;width:100%;font-size:.9375rem} th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--rule);vertical-align:middle} td.num{font-variant-numeric:tabular-nums} th{font-weight:600;color:var(--ink-soft)}
+.two{display:grid;gap:2rem} @media(min-width:800px){.two{grid-template-columns:1fr 1fr}}
+.shots{display:grid;gap:1.5rem;align-items:start} @media(min-width:800px){.shots{grid-template-columns:19rem 1fr}} .shots img{width:100%;border:1px solid var(--rule);border-radius:4px;display:block}
+.old{border-left:4px solid #b45309;background:#fffbeb;padding:.75rem;font-family:var(--sans);font-size:.9375rem}
+.spec h3{font:600 .78rem var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);margin:1.5rem 0 .3rem}
+</style></head><body><div class="wrap">
+<p class="eyebrow">Pass 5 &middot; style tile &middot; nothing in the app is restyled yet</p>
+<h1 class="title" style="margin-top:.6rem">Warm, editorial, restrained</h1>
+<p class="sub" style="max-width:42rem">A study Bible or a well-made bulletin: warm paper, dark ink, one blue accent, a serif for what is read and a sans for what is pressed. Structure comes from spacing, headings and hairlines. A card survives only where something is a real object.</p>
+
+<h2 class="sec">1. Palette</h2>
+<div class="chips">
+<div class="chip"><i style="background:#F6F1E7"></i><b>Paper</b><span>#F6F1E7 page</span></div>
+<div class="chip"><i style="background:#FFFCF5"></i><b>Leaf</b><span>#FFFCF5 a real object</span></div>
+<div class="chip"><i style="background:#231F1B"></i><b>Ink</b><span>#231F1B text</span></div>
+<div class="chip"><i style="background:#5A5147"></i><b>Ink soft</b><span>#5A5147 secondary</span></div>
+<div class="chip"><i style="background:#DDD2BF"></i><b>Rule</b><span>#DDD2BF hairlines</span></div>
+<div class="chip"><i style="background:#8F8164"></i><b>Rule strong</b><span>#8F8164 control edges</span></div>
+<div class="chip"><i style="background:#1E4B73"></i><b>Accent</b><span>#1E4B73 links, primary, focus</span></div>
+<div class="chip"><i style="background:#E4ECF3"></i><b>Accent wash</b><span>#E4ECF3 hover</span></div>
+</div>
+<p style="margin:1.25rem 0 .5rem">Status keeps its meaning, now with a dot and a word, never colour alone:</p>
+<p style="display:flex;flex-wrap:wrap;gap:.5rem"><span class="st ok">Approved</span><span class="st wait">In review</span><span class="st bad">Needs changes</span><span class="st info">Generating</span><span class="st none">Queued</span></p>
+<p class="sub" style="max-width:44rem">Why blue: red already means &ldquo;needs changes&rdquo; and green already means &ldquo;approved&rdquo;, so the one accent could not be either. The current teal sits close to the approved green. A deep ink blue reads as a printed page, and leaves status colours free to mean something.</p>
+
+<h2 class="sec">2. Type: Source Serif 4 and Source Sans 3</h2>
+<div class="two">
+<div class="spec"><h3>Serif: page titles, passage names, big ideas, draft text</h3>
+<p class="serif" style="font-size:2.3rem;line-height:1.15;font-weight:600;margin:.2rem 0">Kids: Acts 1:1-11</p>
+<p class="serif" style="font-size:1.25rem;font-style:italic;margin:.2rem 0">Big idea: Jesus promised his Spirit and gave us a job to do.</p>
+<p class="serif" style="font-size:1.0625rem;line-height:1.65;margin:.5rem 0">After Jesus rose from the dead, he spent 40 days with his friends, showing them he was really alive. He told them to stay in Jerusalem and wait.</p></div>
+<div class="spec"><h3>Sans: controls, labels, status, navigation</h3>
+<p style="margin:.2rem 0"><a class="btn" href="#">Approve this draft</a> <a class="btn sec" href="#">Regenerate</a></p>
+<p style="margin:.8rem 0 .2rem;font-weight:600">Tell the drafter what to change</p><p style="margin:0;color:var(--ink-soft)">Owner: Kids lead Kim. Backup: Groups lead Gale.</p>
+<p class="eyebrow" style="margin-top:1rem">Faithfulness: flag</p></div>
+</div>
+<p class="sub" style="max-width:44rem"><b>Source Serif 4</b>: made for long reading at small sizes, with an optical-size axis so headings and body text each get the right drawing. It has the plain authority of a study Bible and none of the trendiness of a display serif. <b>Source Sans 3</b>: the same designers drew it to sit beside the serif, so the weights and proportions agree. It stays clear at 15 to 17px on a phone. Both are open licence (OFL), self-hosted from the <code style="overflow-wrap:anywhere">@fontsource-variable</code> packages (no request to Google), and cost about 150 KB of variable font files for the pair in the Latin subset (italic serif is a further 130 KB, loaded only where used).</p>
+
+<h2 class="sec">3. Fewer boxes</h2>
+<div class="two">
+<div><h3 class="eyebrow">Before: a stripe and a box</h3><div class="old"><b>This draft is out of date.</b><br>The week was unlocked. Nothing regenerates until it is locked again.</div></div>
+<div><h3 class="eyebrow">After: ruled above and below</h3><div class="note wait" role="note" style="margin-top:.4rem"><span class="lab">This draft is out of date.</span>The week was unlocked. Nothing regenerates until it is locked again.</div></div>
+</div>
+<p class="sub" style="max-width:44rem">Kept as a card (a leaf): a track draft, the approval panel, and the places where you act on one thing. Everything else becomes a heading, a hairline and space: sidebar checks, history and regenerate fold into ruled rows; the Home and Arc lists become ruled lists; the left-stripe notice is retired for the ruled note above.</p>
+
+<h2 class="sec">4. One screen restyled: Track review</h2>
+<p class="sub">Same content and the same copy as today. Open <a href="track-review.html">the live mock-up</a> to see it at any width.</p>
+<div class="shots"><div><p class="eyebrow">390px</p><img src="track-review-390-screen.png" alt="Track review on a phone, restyled"></div><div><p class="eyebrow">1280px</p><img src="track-review-1280.png" alt="Track review on a desktop, restyled"></div></div>
+<p class="sub" style="max-width:44rem">Changes: the draft reads as a page, in serif, at a comfortable line length. Its sections are divided by hairlines, not nested boxes. The &ldquo;faithfulness: flag&rdquo; moves out of a side-by-side yellow box into a margin note under the line it is about. Approval is the one raised panel. Regenerate, checks, review and history are ruled, folded rows. The Read, Edit and Compare buttons become tabs. The phone approval bar keeps its rule: it only jumps to the approval panel.</p>
+
+<h2 class="sec">5. Contrast, every pair on this tile</h2>
+<div style="overflow-x:auto"><table style="min-width:40rem"><thead><tr><th></th><th>Pair</th><th>Colours</th><th>Used for</th><th>Ratio</th><th>Level</th></tr></thead><tbody><tr><td><span class="sw" style="background:#F6F1E7;color:#231F1B">Aa</span></td><td>Ink on paper</td><td>#231F1B on #F6F1E7</td><td>body text</td><td class="num">14.54:1</td><td>AAA</td></tr><tr><td><span class="sw" style="background:#FFFCF5;color:#231F1B">Aa</span></td><td>Ink on leaf</td><td>#231F1B on #FFFCF5</td><td>draft text</td><td class="num">15.97:1</td><td>AAA</td></tr><tr><td><span class="sw" style="background:#F6F1E7;color:#5A5147">Aa</span></td><td>Ink-soft on paper</td><td>#5A5147 on #F6F1E7</td><td>secondary text</td><td class="num">6.90:1</td><td>AA</td></tr><tr><td><span class="sw" style="background:#FFFCF5;color:#5A5147">Aa</span></td><td>Ink-soft on leaf</td><td>#5A5147 on #FFFCF5</td><td>secondary text in a draft</td><td class="num">7.58:1</td><td>AAA</td></tr><tr><td><span class="sw" style="background:#F6F1E7;color:#1E4B73">Aa</span></td><td>Accent on paper</td><td>#1E4B73 on #F6F1E7</td><td>links</td><td class="num">8.08:1</td><td>AAA</td></tr><tr><td><span class="sw" style="background:#FFFCF5;color:#1E4B73">Aa</span></td><td>Accent on leaf</td><td>#1E4B73 on #FFFCF5</td><td>links in a draft</td><td class="num">8.88:1</td><td>AAA</td></tr><tr><td><span class="sw" style="background:#1E4B73;color:#FFFFFF">Aa</span></td><td>White on accent</td><td>#FFFFFF on #1E4B73</td><td>primary button</td><td class="num">9.09:1</td><td>AAA</td></tr><tr><td><span class="sw" style="background:#E3EDDC;color:#24592F">Aa</span></td><td>Approved</td><td>#24592F on #E3EDDC</td><td>status</td><td class="num">6.84:1</td><td>AA</td></tr><tr><td><span class="sw" style="background:#F6E7BF;color:#6B4700">Aa</span></td><td>In review</td><td>#6B4700 on #F6E7BF</td><td>status</td><td class="num">6.77:1</td><td>AA</td></tr><tr><td><span class="sw" style="background:#F5DDD6;color:#8C2A1C">Aa</span></td><td>Needs changes</td><td>#8C2A1C on #F5DDD6</td><td>status</td><td class="num">6.58:1</td><td>AA</td></tr><tr><td><span class="sw" style="background:#DFE9F1;color:#1E4B73">Aa</span></td><td>Generating</td><td>#1E4B73 on #DFE9F1</td><td>status</td><td class="num">7.39:1</td><td>AAA</td></tr><tr><td><span class="sw" style="background:#E9E1D2;color:#4A433B">Aa</span></td><td>Neutral</td><td>#4A433B on #E9E1D2</td><td>status</td><td class="num">7.49:1</td><td>AAA</td></tr><tr><td><span class="sw" style="background:#FFFCF5;color:#24592F">Aa</span></td><td>Approved on leaf</td><td>#24592F on #FFFCF5</td><td>status text, no tint</td><td class="num">8.05:1</td><td>AAA</td></tr><tr><td><span class="sw" style="background:#FFFCF5;color:#6B4700">Aa</span></td><td>In review on leaf</td><td>#6B4700 on #FFFCF5</td><td>note label</td><td class="num">8.11:1</td><td>AAA</td></tr><tr><td><span class="sw" style="background:#FFFCF5;color:#8C2A1C">Aa</span></td><td>Needs changes on leaf</td><td>#8C2A1C on #FFFCF5</td><td>note label</td><td class="num">8.32:1</td><td>AAA</td></tr><tr><td><span class="sw" style="background:#F6F1E7;color:#8F8164">Aa</span></td><td>Control edge on paper</td><td>#8F8164 on #F6F1E7</td><td>input and secondary button borders (needs 3:1)</td><td class="num">3.40:1</td><td>3:1 UI</td></tr></tbody></table></div>
+<p class="sub" style="max-width:44rem">Text pairs are all 6.5:1 or better. Hairline rules (#DDD2BF) are decoration only; every control edge uses Rule strong at 3.4:1. Focus ring is the accent, 3px, 8.1:1 on paper. 5a will recheck every pair in the built app, not just this tile.</p>
+
+<h2 class="sec">6. What I need from you</h2>
+<ul><li>Accent: deep blue (this tile) or something warmer, such as oxblood? Oxblood is more liturgical, but it would sit next to the &ldquo;needs changes&rdquo; red.</li><li>Is the serif for draft text right for your leaders, or should long draft text stay sans for scanning?</li><li>Anything on the Track review mock-up you would not want on every screen.</li></ul>
+</div></body></html>

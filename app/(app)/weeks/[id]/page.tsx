@@ -85,7 +85,7 @@ export default function WeekView({ params }: { params: Promise<{ id: string }> }
               const d = live.find((x) => x.track_id === t.id);
               const interrupted = d && isActiveDraft(d) && !activeRuns.has(d.id);
               return (
-                <Card key={t.id} title={t.name} actions={d ? <DraftBadge status={d.status} /> : <Badge>No draft</Badge>}>
+                <Card object key={t.id} title={t.name} actions={d ? <DraftBadge status={d.status} /> : <Badge>No draft</Badge>}>
                   <p className="text-meta text-slate-700">Owner: {memberName(members, t.owner_member_id)}{t.backup_member_id ? `. Backup: ${memberName(members, t.backup_member_id)}` : ""}</p>
                   {d?.content && <p className="mt-2">{(d.content as { big_idea_kids?: string; big_idea_students?: string; outline?: { big_idea?: string } | null; recap?: string }).big_idea_kids ?? (d.content as { big_idea_students?: string }).big_idea_students ?? (d.content as { outline?: { big_idea?: string } | null }).outline?.big_idea ?? (d.content as { recap?: string }).recap?.slice(0, 160)}</p>}
                   {d?.review && <p className="mt-2 text-meta">Review: <Badge tone={d.review.overall === "ready" ? "green" : d.review.overall === "needs_changes" ? "red" : "amber"}>{d.review.overall.replace("_", " ")}</Badge></p>}

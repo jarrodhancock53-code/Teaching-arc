@@ -17,7 +17,7 @@ export function ModuleHeader({ module, run, sub }: { module: string; run: Module
     <>
       <div className="mb-3 flex gap-2">
         {Object.entries(MODULE_TITLES).map(([k, t]) => (
-          <Link key={k} href={`/modules/${k}`} className={cx("inline-flex min-h-11 items-center rounded-md border px-3 no-underline", k === module ? "border-brand-700 bg-brand-700 text-white" : "border-slate-400 bg-white")}>{t}</Link>
+          <Link key={k} href={`/modules/${k}`} className={cx("inline-flex min-h-11 items-center rounded-md border px-3 no-underline", k === module ? "border-brand-700 bg-brand-700 text-white" : "border-slate-500 bg-transparent")}>{t}</Link>
         ))}
       </div>
       <PageTitle sub={sub} actions={run ? <Badge tone={run.status === "adopted" ? "green" : "amber"}>{run.status.replace("_", " ")}</Badge> : <Badge>not started</Badge>}>{MODULE_TITLES[module]}</PageTitle>
