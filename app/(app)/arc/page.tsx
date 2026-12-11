@@ -4,7 +4,6 @@ import { useApp, useQuery } from "@/lib/data/provider";
 import { Badge, Card, Loading, PageTitle, RowLink } from "@/components/ui";
 import { fmtDate, fmtDateShort } from "@/components/status";
 import { ReadOnlyNote } from "@/components/guard";
-import { YearStrip } from "@/components/year-strip";
 import { can } from "@/lib/auth/can";
 import { currentDrafts, sundaysBetween } from "@/lib/data/helpers";
 
@@ -25,7 +24,7 @@ export default function ArcBoard() {
     <div>
       <PageTitle sub={`${arc.subject}, ${arc.start_date} to ${arc.end_date}. ${arc.goal}`}>Arc board</PageTitle>
       {!planner && <div className="mb-4"><ReadOnlyNote>You can look at the arc but not change it. Planners and admins edit it.</ReadOnlyNote></div>}
-      <YearStrip blocks={blocks} weeks={weeks} drafts={drafts} planner={planner} />
+      <p className="mb-3"><Link href="/arc/year" className="inline-flex min-h-11 items-center font-medium">See the whole year</Link></p>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {blocks.map((b) => {
           const bw = weeks.filter((w) => w.block_id === b.id).sort((a, c) => a.date.localeCompare(c.date));

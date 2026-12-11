@@ -14,7 +14,7 @@ async function setDrafts(page: Page, status: string, only?: string) {
 }
 
 test("year strip: every Sunday is a link, grouped by block, with the state in words", async ({ page }) => {
-  await page.goto("/arc");
+  await page.goto("/arc/year");
   const strip = page.locator("#year-strip");
   await expect(strip).toBeVisible();
   expect(await strip.locator("ol a").count()).toBeGreaterThan(40);
@@ -26,7 +26,7 @@ test("year strip: every Sunday is a link, grouped by block, with the state in wo
 });
 
 test("year strip labels: no passage, no brief, brief ready", async ({ page }) => {
-  await page.goto("/arc");
+  await page.goto("/arc/year");
   // A week with a passage and no brief.
   await expect(cell(page, "Acts 2:1-13")).toHaveAttribute("aria-label", /Acts 2:1-13, .+, No brief yet/);
   await expect(cell(page, "Acts 2:1-13")).toContainText("No brief yet");
@@ -42,36 +42,36 @@ test("year strip labels: no passage, no brief, brief ready", async ({ page }) =>
 });
 
 test("year strip states: drafting, in review, needs attention, approved", async ({ page }) => {
-  await page.goto("/arc");
+  await page.goto("/arc/year");
   await expect(page.locator("#year-strip")).toBeVisible();
   const label = async (p: string) => (await cell(page, p).getAttribute("aria-label"))!;
   await setDrafts(page, "in_review");
-  await page.goto("/arc");
+  await page.goto("/arc/year");
   expect(await label("Acts 1:1-11")).toMatch(/, In review$/);
   await setDrafts(page, "generating");
-  await page.goto("/arc");
+  await page.goto("/arc/year");
   expect(await label("Acts 1:1-11")).toMatch(/, Drafting$/);
   await setDrafts(page, "queued");
-  await page.goto("/arc");
+  await page.goto("/arc/year");
   expect(await label("Acts 1:1-11")).toMatch(/, Drafting$/);
   // Any one draft that needs changes or failed outranks the rest, and shows its own symbol.
   await setDrafts(page, "in_review");
   await setDrafts(page, "needs_changes", "one");
-  await page.goto("/arc");
+  await page.goto("/arc/year");
   expect(await label("Acts 1:1-11")).toMatch(/, Needs attention$/);
   await expect(cell(page, "Acts 1:1-11")).toContainText("!");
   await setDrafts(page, "in_review");
   await setDrafts(page, "failed", "one");
-  await page.goto("/arc");
+  await page.goto("/arc/year");
   expect(await label("Acts 1:1-11")).toMatch(/, Needs attention$/);
   await setDrafts(page, "approved");
-  await page.goto("/arc");
+  await page.goto("/arc/year");
   expect(await label("Acts 1:1-11")).toMatch(/, Approved$/);
 });
 
 test("year strip on a phone: no overflow, full tap targets, first cell lines up with the heading", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/arc");
+  await page.goto("/arc/year");
   await expect(page.locator("#year-strip")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   const small = await page.evaluate(() => [...document.querySelectorAll("#year-strip ol a")].filter((a) => a.getBoundingClientRect().height < 44 || a.getBoundingClientRect().width < 44).length);
@@ -87,4 +87,16 @@ test("year strip on a phone: no overflow, full tap targets, first cell lines up 
   await row.evaluate((el) => el.scrollTo({ left: 0, behavior: "smooth" }));
   await expect.poll(async () => { const p = await left(); return Math.abs(p.cell - p.head); }).toBeLessThan(1);
   expect(await row.evaluate((el) => getComputedStyle(el).scrollPaddingLeft)).not.toBe("auto");
+});
+
+test("the Arc board is the column view again; the year is one link away", async ({ page }) => {
+  await page.goto("/arc");
+  await expect(page.getByRole("heading", { name: "Arc board" })).toBeVisible();
+  await expect(page.locator("#year-strip")).toHaveCount(0);
+  await page.getByRole("link", { name: "See the whole year" }).click();
+  await expect(page).toHaveURL(/\/arc\/year$/);
+  await expect(page.getByRole("heading", { name: "The year" })).toBeVisible();
+  await expect(page).toHaveTitle("The year · Teaching Arc");
+  await page.getByRole("link", { name: "Back to the Arc board" }).click();
+  await expect(page).toHaveURL(/\/arc$/);
 });
